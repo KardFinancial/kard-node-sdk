@@ -50,11 +50,11 @@ export class UsersClient {
      * @param {KardApi.CreateUsersObject} request
      * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.MultiStatus}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.InternalServerError}
      * @throws {@link KardApi.ConflictError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.users.create("organization-123", {
@@ -62,13 +62,26 @@ export class UsersClient {
      *                 type: "user",
      *                 id: "1234567890",
      *                 attributes: {
-     *                     zipCode: "11238",
      *                     enrolledRewards: ["CARDLINKED"],
      *                     email: "user@example.com",
      *                     hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-     *                     phoneNumber: "+14155552671",
      *                     birthYear: "1990",
-     *                     historicalTransactionsSent: true
+     *                     historicalTransactionsSent: true,
+     *                     phoneNumbers: [{
+     *                             number: "+14155552671",
+     *                             type: "MOBILE"
+     *                         }, {
+     *                             number: "+12125550188",
+     *                             type: "HOME"
+     *                         }],
+     *                     postalCodes: [{
+     *                             code: "11238",
+     *                             type: "PHYSICAL"
+     *                         }, {
+     *                             code: "10028",
+     *                             type: "BILLING"
+     *                         }],
+     *                     federatedUserId: "9876543210"
      *                 }
      *             }]
      *     })
@@ -117,9 +130,9 @@ export class UsersClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 207:
-                    throw new KardApi.MultiStatus(
-                        _response.error.body as KardApi.CreateUsersMultiStatusResponse,
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
@@ -127,18 +140,18 @@ export class UsersClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 409:
+                    throw new KardApi.ConflictError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 500:
                     throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 409:
-                    throw new KardApi.ConflictError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -160,215 +173,6 @@ export class UsersClient {
     }
 
     /**
-     * Call this endpoint to update the details on a specified user.<br/>
-     *
-     * <b>Required scopes:</b> `user:update`
-     *
-     * @param {KardApi.OrganizationId} organizationId
-     * @param {KardApi.UserId} userId
-     * @param {KardApi.UpdateUserObject} request
-     * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.DoesNotExistError}
-     *
-     * @example
-     *     await client.users.update("organization-123", "user-123", {
-     *         data: {
-     *             type: "user",
-     *             id: "1234567890",
-     *             attributes: {
-     *                 zipCode: "11238",
-     *                 enrolledRewards: ["CARDLINKED"],
-     *                 email: "user@example.com",
-     *                 hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-     *                 phoneNumber: "+14155552671",
-     *                 birthYear: "1990"
-     *             }
-     *         }
-     *     })
-     */
-    public update(
-        organizationId: KardApi.OrganizationId,
-        userId: KardApi.UserId,
-        request: KardApi.UpdateUserObject,
-        requestOptions?: UsersClient.RequestOptions,
-    ): core.HttpResponsePromise<KardApi.UserResponseObject> {
-        return core.HttpResponsePromise.fromPromise(this.__update(organizationId, userId, request, requestOptions));
-    }
-
-    private async __update(
-        organizationId: KardApi.OrganizationId,
-        userId: KardApi.UserId,
-        request: KardApi.UpdateUserObject,
-        requestOptions?: UsersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<KardApi.UserResponseObject>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.KardApiEnvironment.Production,
-                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}`,
-            ),
-            method: "PUT",
-            headers: _headers,
-            contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
-            requestType: "json",
-            body: request,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as KardApi.UserResponseObject, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new KardApi.UnauthorizedError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.KardApiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "PUT",
-            "/v2/issuers/{organizationId}/users/{userId}",
-        );
-    }
-
-    /**
-     * Call this endpoint to delete a specified enrolled user from the rewards program and Kard's system. Users can be re-enrolled into rewards by calling the [Create User](/2024-10-01/api/users/create) endpoint using the same `id` from before.<br/>
-     *
-     * <b>Required scopes:</b> `user:delete`
-     *
-     * @param {KardApi.OrganizationId} organizationId
-     * @param {KardApi.UserId} userId
-     * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.DoesNotExistError}
-     *
-     * @example
-     *     await client.users.delete("organization-123", "user-123")
-     */
-    public delete(
-        organizationId: KardApi.OrganizationId,
-        userId: KardApi.UserId,
-        requestOptions?: UsersClient.RequestOptions,
-    ): core.HttpResponsePromise<KardApi.DeleteUserResponseObject> {
-        return core.HttpResponsePromise.fromPromise(this.__delete(organizationId, userId, requestOptions));
-    }
-
-    private async __delete(
-        organizationId: KardApi.OrganizationId,
-        userId: KardApi.UserId,
-        requestOptions?: UsersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<KardApi.DeleteUserResponseObject>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.KardApiEnvironment.Production,
-                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}`,
-            ),
-            method: "DELETE",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as KardApi.DeleteUserResponseObject, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new KardApi.UnauthorizedError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.KardApiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "DELETE",
-            "/v2/issuers/{organizationId}/users/{userId}",
-        );
-    }
-
-    /**
      * Call this endpoint to fetch the details on a specified user.<br/>
      * <br/>
      * <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
@@ -378,8 +182,9 @@ export class UsersClient {
      * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.DoesNotExistError}
      *
      * @example
      *     await client.users.get("organization-123", "user-123")
@@ -430,13 +235,18 @@ export class UsersClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -453,6 +263,240 @@ export class UsersClient {
             _response.error,
             _response.rawResponse,
             "GET",
+            "/v2/issuers/{organizationId}/users/{userId}",
+        );
+    }
+
+    /**
+     * Call this endpoint to update the details on a specified user.<br/>
+     *
+     * <b>Required scopes:</b> `user:update`
+     *
+     * @param {KardApi.OrganizationId} organizationId
+     * @param {KardApi.UserId} userId
+     * @param {KardApi.UpdateUserObject} request
+     * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.BadRequestError}
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.users.update("organization-123", "user-123", {
+     *         data: {
+     *             type: "user",
+     *             id: "1234567890",
+     *             attributes: {
+     *                 enrolledRewards: ["CARDLINKED"],
+     *                 email: "user@example.com",
+     *                 hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
+     *                 birthYear: "1990",
+     *                 phoneNumbers: [{
+     *                         number: "+14155552671",
+     *                         type: "MOBILE"
+     *                     }, {
+     *                         number: "+12125550188",
+     *                         type: "HOME"
+     *                     }],
+     *                 postalCodes: [{
+     *                         code: "11238",
+     *                         type: "PHYSICAL"
+     *                     }, {
+     *                         code: "10028",
+     *                         type: "BILLING"
+     *                     }],
+     *                 federatedUserId: "9876543210"
+     *             }
+     *         }
+     *     })
+     */
+    public update(
+        organizationId: KardApi.OrganizationId,
+        userId: KardApi.UserId,
+        request: KardApi.UpdateUserObject,
+        requestOptions?: UsersClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.UserResponseObject> {
+        return core.HttpResponsePromise.fromPromise(this.__update(organizationId, userId, request, requestOptions));
+    }
+
+    private async __update(
+        organizationId: KardApi.OrganizationId,
+        userId: KardApi.UserId,
+        request: KardApi.UpdateUserObject,
+        requestOptions?: UsersClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.UserResponseObject>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryParameters: requestOptions?.queryParams,
+            requestType: "json",
+            body: request,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as KardApi.UserResponseObject, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/v2/issuers/{organizationId}/users/{userId}",
+        );
+    }
+
+    /**
+     * Call this endpoint to delete a specified enrolled user from the rewards program and Kard's system. Users can be re-enrolled into rewards by calling the [Create User](/2024-10-01/api/users/create) endpoint using the same `id` from before.<br/>
+     *
+     * <b>Required scopes:</b> `user:delete`
+     *
+     * @param {KardApi.OrganizationId} organizationId
+     * @param {KardApi.UserId} userId
+     * @param {UsersClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.BadRequestError}
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.users.delete("organization-123", "user-123")
+     */
+    public delete(
+        organizationId: KardApi.OrganizationId,
+        userId: KardApi.UserId,
+        requestOptions?: UsersClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.DeleteUserResponseObject> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(organizationId, userId, requestOptions));
+    }
+
+    private async __delete(
+        organizationId: KardApi.OrganizationId,
+        userId: KardApi.UserId,
+        requestOptions?: UsersClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.DeleteUserResponseObject>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as KardApi.DeleteUserResponseObject, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
             "/v2/issuers/{organizationId}/users/{userId}",
         );
     }

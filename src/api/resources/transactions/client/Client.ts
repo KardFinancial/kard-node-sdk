@@ -29,17 +29,18 @@ export class TransactionsClient {
      * - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
      *
      * <b>Required scopes:</b> `transaction:write`<br/>
-     * <b>Note:</b> `Maximum of 500 transactions can be created per request`.
+     * <b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+     * <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
      *
      * @param {KardApi.OrganizationId} organizationId
      * @param {KardApi.TransactionsRequestBody} request
      * @param {TransactionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.CreateIncomingTransactionsMultiStatus}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      * @throws {@link KardApi.ConflictError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.transactions.create("organization-123", {
@@ -53,6 +54,7 @@ export class TransactionsClient {
      *                     subtotal: 800,
      *                     currency: "USD",
      *                     direction: "DEBIT",
+     *                     classification: "PURCHASE",
      *                     paymentType: "CARD",
      *                     description: "ADVANCEAUTO",
      *                     description2: "ADVANCEAUTO",
@@ -134,7 +136,7 @@ export class TransactionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/transactions`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/transactions`,
             ),
             method: "POST",
             headers: _headers,
@@ -154,9 +156,9 @@ export class TransactionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 207:
-                    throw new KardApi.CreateIncomingTransactionsMultiStatus(
-                        _response.error.body as KardApi.TransactionsMultiResponse,
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
@@ -164,18 +166,18 @@ export class TransactionsClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 409:
                     throw new KardApi.ConflictError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -206,10 +208,10 @@ export class TransactionsClient {
      * @param {KardApi.FraudulentTransactionRequestBody} request
      * @param {TransactionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.FraudMultiStatus}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      *
      * @example
      *     await client.transactions.createFraudMarkers("organization-123", {
@@ -246,7 +248,7 @@ export class TransactionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/fraud`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/fraud`,
             ),
             method: "POST",
             headers: _headers,
@@ -266,9 +268,9 @@ export class TransactionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 207:
-                    throw new KardApi.FraudMultiStatus(
-                        _response.error.body as KardApi.FraudulentTransactionResponse,
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
@@ -276,13 +278,13 @@ export class TransactionsClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -312,12 +314,12 @@ export class TransactionsClient {
      * @param {KardApi.CreateAuditRequestBody} request
      * @param {TransactionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.CreateAuditMultiStatus}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
      * @throws {@link KardApi.ConflictError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.transactions.createAudits("organization-123", "user-123", {
@@ -360,7 +362,7 @@ export class TransactionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/audits`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/audits`,
             ),
             method: "POST",
             headers: _headers,
@@ -380,9 +382,9 @@ export class TransactionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 207:
-                    throw new KardApi.CreateAuditMultiStatus(
-                        _response.error.body as KardApi.CreateAuditMultiStatusResponse,
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
@@ -390,23 +392,23 @@ export class TransactionsClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 409:
                     throw new KardApi.ConflictError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -439,9 +441,10 @@ export class TransactionsClient {
      * @param {KardApi.CreateFileUploadRequestBody} request
      * @param {TransactionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.InvalidRequest}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -495,7 +498,7 @@ export class TransactionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/transactions/uploads`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/transactions/uploads`,
             ),
             method: "POST",
             headers: _headers,
@@ -515,8 +518,8 @@ export class TransactionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 403:
-                    throw new KardApi.ForbiddenError(
+                case 400:
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -525,8 +528,10 @@ export class TransactionsClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -564,9 +569,10 @@ export class TransactionsClient {
      * @param {KardApi.GetEarnedRewardsRequest} request
      * @param {TransactionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.InvalidRequest}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -622,7 +628,7 @@ export class TransactionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/earned-rewards`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/earned-rewards`,
             ),
             method: "GET",
             headers: _headers,
@@ -640,7 +646,7 @@ export class TransactionsClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new KardApi.InvalidRequest(
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -650,7 +656,12 @@ export class TransactionsClient {
                         _response.rawResponse,
                     );
                 case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

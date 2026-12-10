@@ -2,12 +2,6 @@
 
 /**
  * Attributes for creating a standard placement
- *
- * @example
- *     {
- *         name: "Homepage Banner",
- *         availableSlots: 5
- *     }
  */
 export interface CreateStandardAttributes {
     /** Name of the placement */

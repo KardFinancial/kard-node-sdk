@@ -17,15 +17,17 @@ describe("FilesClient", () => {
         const rawResponseBody = {
             data: [
                 {
-                    type: "earnedRewardApprovedDailyReconciliationFile",
+                    type: "payoutReconciliationFile",
                     attributes: {
-                        fileName: "test-file-10.jsonl",
-                        sentAt: "2025-03-09T21:56:23Z",
-                        lastModified: "2025-03-19T21:56:23Z",
+                        fileName: "cardlinked-reconciliation-2607.csv",
+                        sentAt: "2026-08-15T12:00:00Z",
+                        lastModified: "2026-08-15T12:00:00Z",
                         downloadUrl:
-                            "https://default-bucket.s3.us-east-1.amazonaws.com/test-file-10.jsonl?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=test%2F20250320%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250320T172109Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=c2a7dc6d14d0465b9ba9c24d47574a6bbcfa57856529319f25424c6bb1cf5204",
+                            "https://default-bucket.s3.us-east-1.amazonaws.com/cardlinked-reconciliation-2607.csv?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=test%2F20260815%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260815T120000Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=c2a7dc6d14d0465b9ba9c24d47574a6bbcfa57856529319f25424c6bb1cf5204",
+                        periodStart: "2026-07-01T00:00:00.000Z",
+                        periodEnd: "2026-07-31T23:59:59.999Z",
                     },
-                    id: "67db3d87cb70469be876c852049",
+                    id: "3L2fQxH7mNpR9sT1uVwX4yZaBcD",
                 },
             ],
             links: {
@@ -46,9 +48,9 @@ describe("FilesClient", () => {
 
         const response = await client.files.getMetadata("organization-123", {
             "page[size]": 5,
-            "filter[dateFrom]": "2025-02-20T21:56:23Z",
-            "filter[dateTo]": "2025-03-20T21:56:23Z",
-            "filter[fileType]": "earnedRewardApprovedDailyReconciliationFile",
+            "filter[dateFrom]": "2026-08-01T00:00:00Z",
+            "filter[dateTo]": "2026-08-31T23:59:59Z",
+            "filter[fileType]": "payoutReconciliationFile",
             sort: "-sentDate",
         });
         expect(response).toEqual(rawResponseBody);
@@ -74,74 +76,16 @@ describe("FilesClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/files/metadata")
             .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.files.getMetadata("organizationId");
-        }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("getMetadata (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/files/metadata")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.files.getMetadata("organizationId");
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("getMetadata (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/files/metadata")
-            .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.files.getMetadata("organizationId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
-    test("getMetadata (5)", async () => {
+    test("getMetadata (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -168,5 +112,87 @@ describe("FilesClient", () => {
         await expect(async () => {
             return await client.files.getMetadata("organizationId");
         }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("getMetadata (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/files/metadata")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.files.getMetadata("organizationId");
+        }).rejects.toThrow(KardApi.ForbiddenError);
+    });
+
+    test("getMetadata (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/files/metadata")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.files.getMetadata("organizationId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("getMetadata (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/files/metadata")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.files.getMetadata("organizationId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

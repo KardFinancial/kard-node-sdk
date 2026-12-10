@@ -15,18 +15,7 @@ describe("ChildrenClient", () => {
         });
 
         const rawResponseBody = {
-            data: [
-                {
-                    type: "organization",
-                    id: "id",
-                    attributes: { name: "name", externalId: "externalId", bins: ["bins", "bins"] },
-                },
-                {
-                    type: "organization",
-                    id: "id",
-                    attributes: { name: "name", externalId: "externalId", bins: ["bins", "bins"] },
-                },
-            ],
+            data: [{ type: "organization", id: "id", attributes: { name: "name", bins: ["bins"] } }],
             links: { self: "self", prev: "prev", next: "next" },
             meta: { pageSize: 1, hasNextPage: true },
         };
@@ -81,12 +70,7 @@ describe("ChildrenClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -127,10 +111,39 @@ describe("ChildrenClient", () => {
 
         await expect(async () => {
             return await client.organizations.children.list("organizationId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("list (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/children")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.list("organizationId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -171,7 +184,7 @@ describe("ChildrenClient", () => {
         const rawResponseBody = {
             type: "organization",
             id: "id",
-            attributes: { name: "name", externalId: "externalId", bins: ["bins", "bins"] },
+            attributes: { name: "name", externalId: "externalId", bins: ["bins"] },
         };
 
         server
@@ -215,7 +228,7 @@ describe("ChildrenClient", () => {
             .post("/v2/issuers/organizationId/children")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(401)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -228,7 +241,7 @@ describe("ChildrenClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("create (3)", async () => {
@@ -252,6 +265,38 @@ describe("ChildrenClient", () => {
             .post("/v2/issuers/organizationId/children")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.create("organizationId", {
+                data: {
+                    type: "organization",
+                    attributes: {
+                        name: "name",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("create (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: { name: "name" } } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/children")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
@@ -266,43 +311,6 @@ describe("ChildrenClient", () => {
                 },
             });
         }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("create (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: { name: "name" } } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/children")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.create("organizationId", {
-                data: {
-                    type: "organization",
-                    attributes: {
-                        name: "name",
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
     });
 
     test("create (5)", async () => {
@@ -363,6 +371,43 @@ describe("ChildrenClient", () => {
             .post("/v2/issuers/organizationId/children")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.create("organizationId", {
+                data: {
+                    type: "organization",
+                    attributes: {
+                        name: "name",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("create (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: { name: "name" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/children")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -391,7 +436,7 @@ describe("ChildrenClient", () => {
         const rawResponseBody = {
             type: "organization",
             id: "id",
-            attributes: { name: "name", externalId: "externalId", bins: ["bins", "bins"] },
+            attributes: { name: "name", externalId: "externalId", bins: ["bins"] },
         };
 
         server
@@ -444,12 +489,7 @@ describe("ChildrenClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -490,10 +530,39 @@ describe("ChildrenClient", () => {
 
         await expect(async () => {
             return await client.organizations.children.get("organizationId", "childId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/children/childId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.get("organizationId", "childId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -519,214 +588,6 @@ describe("ChildrenClient", () => {
 
         await expect(async () => {
             return await client.organizations.children.get("organizationId", "childId");
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("update (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            type: "organization",
-            id: "id",
-            attributes: { name: "name", externalId: "externalId", bins: ["bins", "bins"] },
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.organizations.children.update("organizationId", "childId", {
-            data: {
-                type: "organization",
-                attributes: {},
-            },
-        });
-        expect(response).toEqual(rawResponseBody);
-    });
-
-    test("update (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.update("organizationId", "childId", {
-                data: {
-                    type: "organization",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
-    });
-
-    test("update (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.update("organizationId", "childId", {
-                data: {
-                    type: "organization",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("update (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.update("organizationId", "childId", {
-                data: {
-                    type: "organization",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("update (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.update("organizationId", "childId", {
-                data: {
-                    type: "organization",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
-    });
-
-    test("update (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "organization", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/children/childId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.children.update("organizationId", "childId", {
-                data: {
-                    type: "organization",
-                    attributes: {},
-                },
-            });
         }).rejects.toThrow(KardApi.InternalServerError);
     });
 
@@ -791,12 +652,7 @@ describe("ChildrenClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -837,10 +693,39 @@ describe("ChildrenClient", () => {
 
         await expect(async () => {
             return await client.organizations.children.delete("organizationId", "childId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("delete (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/children/childId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.delete("organizationId", "childId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("delete (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -866,6 +751,244 @@ describe("ChildrenClient", () => {
 
         await expect(async () => {
             return await client.organizations.children.delete("organizationId", "childId");
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
+    test("update (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            type: "organization",
+            id: "id",
+            attributes: { name: "name", externalId: "externalId", bins: ["bins"] },
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.organizations.children.update("organizationId", "childId", {
+            data: {
+                type: "organization",
+                attributes: {},
+            },
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("update (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("update (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("update (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.ForbiddenError);
+    });
+
+    test("update (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("update (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("update (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "organization", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/children/childId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.children.update("organizationId", "childId", {
+                data: {
+                    type: "organization",
+                    attributes: {},
+                },
+            });
         }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

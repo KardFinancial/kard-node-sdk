@@ -2,10 +2,14 @@
 
 import type * as KardApi from "../../../index.js";
 
-export type ProcessorMid = KardApi.ProcessorMid.Visa;
+export type ProcessorMid = KardApi.ProcessorMid.Visa | KardApi.ProcessorMid.Mastercard;
 
 export namespace ProcessorMid {
     export interface Visa extends KardApi.VisaMid {
         processor: "VISA";
+    }
+
+    export interface Mastercard extends KardApi.MastercardMid {
+        processor: "MASTERCARD";
     }
 }

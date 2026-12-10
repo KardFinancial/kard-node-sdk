@@ -4,4 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 export interface StandardOffer extends KardApi.users.StandardOfferCore {
     relationships?: KardApi.users.EligibilityOfferRelationship | undefined;
+    /** Links for the offer. Returned only when the request sets `includeWebViewLinks=true` on Get Offers By User, Get Placement Content, or Get Locations By User. */
+    links?: KardApi.users.OfferLinks | undefined;
 }

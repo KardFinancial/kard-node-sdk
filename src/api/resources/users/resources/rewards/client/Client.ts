@@ -4,7 +4,6 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../../../Ba
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../../../BaseClient.js";
 import { mergeHeaders } from "../../../../../../core/headers.js";
 import * as core from "../../../../../../core/index.js";
-import { toJson } from "../../../../../../core/json.js";
 import * as environments from "../../../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../../../errors/index.js";
@@ -34,10 +33,11 @@ export class RewardsClient {
      * @param {KardApi.users.GetOffersByUserRequest} request
      * @param {RewardsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.users.rewards.offers("organization-123", "user-123", {
@@ -69,18 +69,25 @@ export class RewardsClient {
             "filter[purchaseChannel]": filterPurchaseChannel,
             "filter[category]": filterCategory,
             "filter[isTargeted]": filterIsTargeted,
+            "filter[hasInteracted]": filterHasInteracted,
             sort,
             include,
             supportedComponents,
+            includeWebViewLinks,
         } = request;
         const _queryParams: Record<string, unknown> = {
             "page[size]": pageSize,
             "page[after]": pageAfter,
             "page[before]": pageBefore,
             "filter[search]": filterSearch,
-            "filter[purchaseChannel]": filterPurchaseChannel != null ? toJson(filterPurchaseChannel) : undefined,
+            "filter[purchaseChannel]": Array.isArray(filterPurchaseChannel)
+                ? filterPurchaseChannel.map((item) => item)
+                : filterPurchaseChannel != null
+                  ? filterPurchaseChannel
+                  : undefined,
             "filter[category]": filterCategory != null ? filterCategory : undefined,
             "filter[isTargeted]": filterIsTargeted,
+            "filter[hasInteracted]": filterHasInteracted,
             sort: Array.isArray(sort) ? sort.map((item) => item) : sort != null ? sort : undefined,
             include,
             supportedComponents: Array.isArray(supportedComponents)
@@ -88,6 +95,7 @@ export class RewardsClient {
                 : supportedComponents != null
                   ? supportedComponents
                   : undefined,
+            includeWebViewLinks,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -100,7 +108,7 @@ export class RewardsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers`,
             ),
             method: "GET",
             headers: _headers,
@@ -117,23 +125,28 @@ export class RewardsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
                     throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -172,10 +185,11 @@ export class RewardsClient {
      * @param {KardApi.users.GetPlacementContentRequest} request
      * @param {RewardsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.users.rewards.placementContent("organization-123", "user-123", "placement-homepage-banner", {
@@ -206,7 +220,7 @@ export class RewardsClient {
         request: KardApi.users.GetPlacementContentRequest = {},
         requestOptions?: RewardsClient.RequestOptions,
     ): Promise<core.WithRawResponse<KardApi.users.PlacementContentResponse>> {
-        const { include, supportedComponents } = request;
+        const { include, supportedComponents, includeWebViewLinks } = request;
         const _queryParams: Record<string, unknown> = {
             include,
             supportedComponents: Array.isArray(supportedComponents)
@@ -214,6 +228,7 @@ export class RewardsClient {
                 : supportedComponents != null
                   ? supportedComponents
                   : undefined,
+            includeWebViewLinks,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -226,7 +241,7 @@ export class RewardsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/placements/${core.url.encodePathParam(placementId)}/content`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/placements/${core.url.encodePathParam(placementId)}/content`,
             ),
             method: "GET",
             headers: _headers,
@@ -246,23 +261,28 @@ export class RewardsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
                     throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -294,10 +314,11 @@ export class RewardsClient {
      * @param {KardApi.users.GetLocationsByUserRequest} request
      * @param {RewardsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.users.rewards.locations("organization-123", "user-123", {
@@ -338,6 +359,7 @@ export class RewardsClient {
             sort,
             include,
             supportedComponents,
+            includeWebViewLinks,
         } = request;
         const _queryParams: Record<string, unknown> = {
             "page[size]": pageSize,
@@ -358,6 +380,7 @@ export class RewardsClient {
                 : supportedComponents != null
                   ? supportedComponents
                   : undefined,
+            includeWebViewLinks,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -370,7 +393,7 @@ export class RewardsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/locations`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/locations`,
             ),
             method: "GET",
             headers: _headers,
@@ -390,23 +413,28 @@ export class RewardsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
                     throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

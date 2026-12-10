@@ -2,5 +2,6 @@
 
 export interface NotificationMetadata {
     issuerId: string;
-    issuerName: string;
+    /** Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by `issuerId` first. */
+    issuerName?: string | undefined;
 }

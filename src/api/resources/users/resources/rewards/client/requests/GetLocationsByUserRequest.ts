@@ -36,4 +36,6 @@ export interface GetLocationsByUserRequest {
     include?: string | string[];
     /** UI component types to include in included offers. */
     supportedComponents?: KardApi.users.ComponentType | KardApi.users.ComponentType[];
+    /** When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user. */
+    includeWebViewLinks?: boolean;
 }

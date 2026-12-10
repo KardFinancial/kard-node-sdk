@@ -23,17 +23,129 @@ export class ContentStrategiesClient {
     }
 
     /**
+     * List content strategies belonging to the authenticated organization
+     *
+     * @param {string} organizationId - Unique identifier of the organization
+     * @param {KardApi.organizations.ListContentStrategiesRequest} request
+     * @param {ContentStrategiesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.BadRequestError}
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.organizations.contentStrategies.list("organizationId")
+     */
+    public list(
+        organizationId: string,
+        request: KardApi.organizations.ListContentStrategiesRequest = {},
+        requestOptions?: ContentStrategiesClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.organizations.ContentStrategyListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__list(organizationId, request, requestOptions));
+    }
+
+    private async __list(
+        organizationId: string,
+        request: KardApi.organizations.ListContentStrategiesRequest = {},
+        requestOptions?: ContentStrategiesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.organizations.ContentStrategyListResponse>> {
+        const { "filter[name]": filterName, "page[after]": pageAfter, "page[size]": pageSize } = request;
+        const _queryParams: Record<string, unknown> = {
+            "filter[name]": filterName,
+            "page[after]": pageAfter,
+            "page[size]": pageSize,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/contentStrategies`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as KardApi.organizations.ContentStrategyListResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/issuers/{organizationId}/contentStrategies",
+        );
+    }
+
+    /**
      * Create a content strategy for the organization. The strategy name must be unique within the organization.
      *
      * @param {string} organizationId - Unique identifier of the organization
      * @param {KardApi.organizations.CreateContentStrategyRequestBody} request
      * @param {ContentStrategiesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
+     * @throws {@link KardApi.NotFoundError}
      * @throws {@link KardApi.ConflictError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -44,6 +156,7 @@ export class ContentStrategiesClient {
      *                 name: "Featured Travel",
      *                 sort: "HIGHEST_CASHBACK",
      *                 filters: {
+     *                     merchants: ["merchant-123"],
      *                     offerFeatures: ["INTERACTIVE"]
      *                 },
      *                 categories: ["Travel"],
@@ -100,18 +213,20 @@ export class ContentStrategiesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -120,8 +235,8 @@ export class ContentStrategiesClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -148,114 +263,6 @@ export class ContentStrategiesClient {
     }
 
     /**
-     * List content strategies belonging to the authenticated organization
-     *
-     * @param {string} organizationId - Unique identifier of the organization
-     * @param {KardApi.organizations.ListContentStrategiesRequest} request
-     * @param {ContentStrategiesClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
-     * @throws {@link KardApi.InternalServerError}
-     *
-     * @example
-     *     await client.organizations.contentStrategies.list("organizationId")
-     */
-    public list(
-        organizationId: string,
-        request: KardApi.organizations.ListContentStrategiesRequest = {},
-        requestOptions?: ContentStrategiesClient.RequestOptions,
-    ): core.HttpResponsePromise<KardApi.organizations.ContentStrategyListResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__list(organizationId, request, requestOptions));
-    }
-
-    private async __list(
-        organizationId: string,
-        request: KardApi.organizations.ListContentStrategiesRequest = {},
-        requestOptions?: ContentStrategiesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<KardApi.organizations.ContentStrategyListResponse>> {
-        const { "filter[name]": filterName, "page[after]": pageAfter, "page[size]": pageSize } = request;
-        const _queryParams: Record<string, unknown> = {
-            "filter[name]": filterName,
-            "page[after]": pageAfter,
-            "page[size]": pageSize,
-        };
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.KardApiEnvironment.Production,
-                `v2/issuers/${core.url.encodePathParam(organizationId)}/contentStrategies`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: _response.body as KardApi.organizations.ContentStrategyListResponse,
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new KardApi.UnauthorizedError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.KardApiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/issuers/{organizationId}/contentStrategies",
-        );
-    }
-
-    /**
      * Retrieve a specific content strategy
      *
      * @param {string} organizationId - Unique identifier of the organization
@@ -264,7 +271,8 @@ export class ContentStrategiesClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -320,12 +328,14 @@ export class ContentStrategiesClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -359,11 +369,12 @@ export class ContentStrategiesClient {
      * @param {KardApi.organizations.UpdateContentStrategyRequestBody} request
      * @param {ContentStrategiesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
+     * @throws {@link KardApi.NotFoundError}
      * @throws {@link KardApi.ConflictError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -373,9 +384,9 @@ export class ContentStrategiesClient {
      *             attributes: {
      *                 name: "name",
      *                 filters: {},
-     *                 categories: ["Arts & Entertainment", "Arts & Entertainment"],
-     *                 categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-     *                 merchantExclusions: ["merchantExclusions", "merchantExclusions"]
+     *                 categories: ["Arts & Entertainment"],
+     *                 categoryExclusions: ["Arts & Entertainment"],
+     *                 merchantExclusions: ["merchantExclusions"]
      *             }
      *         }
      *     })
@@ -431,18 +442,20 @@ export class ContentStrategiesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -451,8 +464,8 @@ export class ContentStrategiesClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -487,8 +500,9 @@ export class ContentStrategiesClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.NotFoundError}
      * @throws {@link KardApi.ConflictError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -541,7 +555,9 @@ export class ContentStrategiesClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -550,8 +566,8 @@ export class ContentStrategiesClient {
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

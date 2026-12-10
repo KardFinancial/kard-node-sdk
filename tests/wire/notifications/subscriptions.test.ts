@@ -66,7 +66,7 @@ describe("SubscriptionsClient", () => {
 
         await expect(async () => {
             return await client.notifications.subscriptions.get("organizationId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("get (3)", async () => {
@@ -99,6 +99,35 @@ describe("SubscriptionsClient", () => {
     });
 
     test("get (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/subscriptions")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.get("organizationId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -217,7 +246,7 @@ describe("SubscriptionsClient", () => {
             .post("/v2/issuers/organizationId/subscriptions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(401)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -242,7 +271,7 @@ describe("SubscriptionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("create (3)", async () => {
@@ -277,7 +306,7 @@ describe("SubscriptionsClient", () => {
             .post("/v2/issuers/organizationId/subscriptions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(500)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -302,70 +331,10 @@ describe("SubscriptionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
     test("create (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: [
-                {
-                    type: "subscription",
-                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
-                },
-                {
-                    type: "subscription",
-                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
-                },
-            ],
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/subscriptions")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.notifications.subscriptions.create("organizationId", {
-                data: [
-                    {
-                        type: "subscription",
-                        attributes: {
-                            eventName: "earnedRewardApproved",
-                            webhookUrl: "webhookUrl",
-                            enabled: true,
-                        },
-                    },
-                    {
-                        type: "subscription",
-                        attributes: {
-                            eventName: "earnedRewardApproved",
-                            webhookUrl: "webhookUrl",
-                            enabled: true,
-                        },
-                    },
-                ],
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("create (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -423,6 +392,126 @@ describe("SubscriptionsClient", () => {
                 ],
             });
         }).rejects.toThrow(KardApi.ConflictError);
+    });
+
+    test("create (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: [
+                {
+                    type: "subscription",
+                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
+                },
+                {
+                    type: "subscription",
+                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
+                },
+            ],
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/subscriptions")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.create("organizationId", {
+                data: [
+                    {
+                        type: "subscription",
+                        attributes: {
+                            eventName: "earnedRewardApproved",
+                            webhookUrl: "webhookUrl",
+                            enabled: true,
+                        },
+                    },
+                    {
+                        type: "subscription",
+                        attributes: {
+                            eventName: "earnedRewardApproved",
+                            webhookUrl: "webhookUrl",
+                            enabled: true,
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("create (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: [
+                {
+                    type: "subscription",
+                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
+                },
+                {
+                    type: "subscription",
+                    attributes: { eventName: "earnedRewardApproved", webhookUrl: "webhookUrl", enabled: true },
+                },
+            ],
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/subscriptions")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.create("organizationId", {
+                data: [
+                    {
+                        type: "subscription",
+                        attributes: {
+                            eventName: "earnedRewardApproved",
+                            webhookUrl: "webhookUrl",
+                            enabled: true,
+                        },
+                    },
+                    {
+                        type: "subscription",
+                        attributes: {
+                            eventName: "earnedRewardApproved",
+                            webhookUrl: "webhookUrl",
+                            enabled: true,
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("update (1)", async () => {
@@ -498,6 +587,41 @@ describe("SubscriptionsClient", () => {
             .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.update("organizationId", "subscriptionId", {
+                data: {
+                    type: "subscription",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("update (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "subscription", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
@@ -512,7 +636,77 @@ describe("SubscriptionsClient", () => {
         }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
-    test("update (3)", async () => {
+    test("update (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "subscription", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.update("organizationId", "subscriptionId", {
+                data: {
+                    type: "subscription",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("update (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "subscription", attributes: {} } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.notifications.subscriptions.update("organizationId", "subscriptionId", {
+                data: {
+                    type: "subscription",
+                    attributes: {},
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("update (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -545,75 +739,5 @@ describe("SubscriptionsClient", () => {
                 },
             });
         }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("update (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "subscription", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.notifications.subscriptions.update("organizationId", "subscriptionId", {
-                data: {
-                    type: "subscription",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("update (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "subscription", attributes: {} } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/v2/issuers/organizationId/subscriptions/subscriptionId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.notifications.subscriptions.update("organizationId", "subscriptionId", {
-                data: {
-                    type: "subscription",
-                    attributes: {},
-                },
-            });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
     });
 });

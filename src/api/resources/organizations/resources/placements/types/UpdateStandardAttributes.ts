@@ -2,12 +2,6 @@
 
 /**
  * Attributes for updating a standard placement. All fields are required.
- *
- * @example
- *     {
- *         name: "Updated Banner",
- *         availableSlots: 10
- *     }
  */
 export interface UpdateStandardAttributes {
     /** Name of the placement */

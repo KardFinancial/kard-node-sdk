@@ -52,13 +52,13 @@ describe("AuthClient", () => {
             .mockEndpoint()
             .post("/v2/auth/issuers/organizationId/users/userId/token")
             .respondWith()
-            .statusCode(500)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.auth.getWebViewToken("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
     test("getWebViewToken (3)", async () => {
@@ -81,12 +81,41 @@ describe("AuthClient", () => {
             .mockEndpoint()
             .post("/v2/auth/issuers/organizationId/users/userId/token")
             .respondWith()
-            .statusCode(401)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.auth.getWebViewToken("organizationId", "userId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("getWebViewToken (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/auth/issuers/organizationId/users/userId/token")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.auth.getWebViewToken("organizationId", "userId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

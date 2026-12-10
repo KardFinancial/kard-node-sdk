@@ -16,13 +16,17 @@ export interface GetOffersByUserRequest {
     "page[before]"?: string;
     /** Case-insensitive substring search. Returns offers whose offer name or category name contains the search string. */
     "filter[search]"?: string;
-    "filter[purchaseChannel]"?: KardApi.PurchaseChannel[];
+    "filter[purchaseChannel]"?: KardApi.PurchaseChannel | KardApi.PurchaseChannel[];
     "filter[category]"?: KardApi.CategoryOption;
     "filter[isTargeted]"?: boolean;
+    /** When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies. */
+    "filter[hasInteracted]"?: boolean;
     /** If provided, response will be sorted by the specified fields */
     sort?: KardApi.users.OfferSortOptions | KardApi.users.OfferSortOptions[];
     /** CSV list of included resources in the response (e.g "categories"). Allowed value is `categories`. */
     include?: string | string[];
     /** UI component types to include in the response. */
     supportedComponents?: KardApi.users.ComponentType | KardApi.users.ComponentType[];
+    /** When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user. */
+    includeWebViewLinks?: boolean;
 }

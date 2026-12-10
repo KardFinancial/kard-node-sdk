@@ -18,4 +18,6 @@ export interface RewardedTransactionAttributes {
     payoutTimestamp?: string | undefined;
     /** UI component data for the reward, built from the offer state persisted on the matched transaction (e.g. a progress bar for progressive and punch-card offers). Omitted when the reward carries no persisted state. */
     components?: KardApi.OfferComponents | undefined;
+    /** Post experience survey URL, if available. This will be present for rewards associated with local offers. */
+    surveyUrl?: string | undefined;
 }

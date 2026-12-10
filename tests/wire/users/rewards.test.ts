@@ -110,13 +110,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/offers")
             .respondWith()
-            .statusCode(500)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.offers("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("offers (3)", async () => {
@@ -139,13 +139,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/offers")
             .respondWith()
-            .statusCode(400)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.offers("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
     test("offers (4)", async () => {
@@ -174,7 +174,7 @@ describe("RewardsClient", () => {
 
         await expect(async () => {
             return await client.users.rewards.offers("organizationId", "userId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("offers (5)", async () => {
@@ -197,13 +197,42 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/offers")
             .respondWith()
-            .statusCode(401)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.offers("organizationId", "userId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("offers (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/users/userId/offers")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.rewards.offers("organizationId", "userId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("placementContent (1)", async () => {
@@ -356,13 +385,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/placements/placementId/content")
             .respondWith()
-            .statusCode(500)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.placementContent("organizationId", "userId", "placementId");
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("placementContent (4)", async () => {
@@ -385,13 +414,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/placements/placementId/content")
             .respondWith()
-            .statusCode(400)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.placementContent("organizationId", "userId", "placementId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
     test("placementContent (5)", async () => {
@@ -420,7 +449,7 @@ describe("RewardsClient", () => {
 
         await expect(async () => {
             return await client.users.rewards.placementContent("organizationId", "userId", "placementId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("placementContent (6)", async () => {
@@ -443,13 +472,42 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/placements/placementId/content")
             .respondWith()
-            .statusCode(401)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.placementContent("organizationId", "userId", "placementId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("placementContent (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/users/userId/placements/placementId/content")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.rewards.placementContent("organizationId", "userId", "placementId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("locations (1)", async () => {
@@ -520,17 +578,17 @@ describe("RewardsClient", () => {
                         isTargeted: true,
                         assets: [
                             {
-                                url: "http://attribution.getkard.com/logos/breakfastbunny_logo.png?eventCode=IMPRESSION&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
+                                url: "http://attribution.getkard.com/logos/breakfastbunny_logo.png?eventCode=IMPRESSION&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
                                 alt: "",
                                 type: "IMG_VIEW",
                             },
                             {
-                                url: "https://attribution.getkard.com/public/banners/breakfast-bunny-banner.jpg?eventCode=VIEW&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
+                                url: "https://attribution.getkard.com/public/banners/breakfast-bunny-banner.jpg?eventCode=VIEW&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
                                 alt: "",
                                 type: "BANNER_VIEW",
                             },
                             {
-                                url: "https://attribution.getkard.com/public/franki/venue/a3f2c81d0b7e4a55-storefront.jpg?eventCode=IMPRESSION&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
+                                url: "https://attribution.getkard.com/public/franki/venue/a3f2c81d0b7e4a55-storefront.jpg?eventCode=IMPRESSION&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D",
                                 alt: "",
                                 type: "LOCATION_IMG_VIEW",
                             },
@@ -585,13 +643,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/locations")
             .respondWith()
-            .statusCode(500)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.locations("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("locations (3)", async () => {
@@ -614,13 +672,13 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/locations")
             .respondWith()
-            .statusCode(400)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.locations("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
     test("locations (4)", async () => {
@@ -649,7 +707,7 @@ describe("RewardsClient", () => {
 
         await expect(async () => {
             return await client.users.rewards.locations("organizationId", "userId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("locations (5)", async () => {
@@ -672,12 +730,41 @@ describe("RewardsClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId/locations")
             .respondWith()
-            .statusCode(401)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.rewards.locations("organizationId", "userId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("locations (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/users/userId/locations")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.rewards.locations("organizationId", "userId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

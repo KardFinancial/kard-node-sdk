@@ -2,16 +2,6 @@
 
 /**
  * Attributes for updating a child organization. All fields are optional; only provided fields are changed.
- *
- * @example
- *     {
- *         name: "New Child Name"
- *     }
- *
- * @example
- *     {
- *         bins: ["123456", "789012"]
- *     }
  */
 export interface UpdateChildAttributes {
     /** New name for the child organization (at least two letters or numbers; letters, numbers, and spaces only) */

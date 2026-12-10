@@ -5,6 +5,6 @@ import type * as KardApi from "../../../index.js";
 export interface PostalCode {
     /** 5-digit postal code */
     code: string;
-    /** Kind of postal code. Inferred when omitted. */
+    /** Kind of postal code. Inferred when omitted, as described on `postalCodes`. */
     type?: KardApi.PostalCodeType | undefined;
 }

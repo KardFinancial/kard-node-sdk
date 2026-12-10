@@ -9,5 +9,7 @@ export const NotificationType = {
     PushNotificationPlacementFile: "pushNotificationPlacementFile",
     EmailNotificationPlacementFile: "emailNotificationPlacementFile",
     PayoutReconciliationFile: "payoutReconciliationFile",
+    AttributionEventsFile: "attributionEventsFile",
+    UserTransferUpdate: "userTransferUpdate",
 } as const;
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType];

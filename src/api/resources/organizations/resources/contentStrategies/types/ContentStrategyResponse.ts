@@ -4,23 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Content strategy resource response
- *
- * @example
- *     {
- *         type: "contentStrategy",
- *         id: "01961e5a-b74c-7d42-8456-d3a1f2c90e71",
- *         attributes: {
- *             name: "Featured Travel",
- *             organizationId: "org-123",
- *             sort: KardApi.organizations.ContentStrategySort.HighestCashback,
- *             filters: {
- *                 offerFeatures: [KardApi.organizations.OfferFeatures.Interactive]
- *             },
- *             categories: [KardApi.CategoryOption.Travel],
- *             categoryExclusions: [KardApi.CategoryOption.Gas],
- *             merchantExclusions: ["merchant-abc"]
- *         }
- *     }
  */
 export interface ContentStrategyResponse {
     type: "contentStrategy";

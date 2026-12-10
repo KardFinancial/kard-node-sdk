@@ -19,13 +19,20 @@ describe("UsersClient", () => {
                     type: "user",
                     id: "1234567890",
                     attributes: {
-                        zipCode: "11238",
                         enrolledRewards: ["CARDLINKED"],
                         email: "user@example.com",
                         hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                        phoneNumber: "+14155552671",
                         birthYear: "1990",
                         historicalTransactionsSent: true,
+                        phoneNumbers: [
+                            { number: "+14155552671", type: "MOBILE" },
+                            { number: "+12125550188", type: "HOME" },
+                        ],
+                        postalCodes: [
+                            { code: "11238", type: "PHYSICAL" },
+                            { code: "10028", type: "BILLING" },
+                        ],
+                        federatedUserId: "9876543210",
                     },
                 },
             ],
@@ -36,13 +43,20 @@ describe("UsersClient", () => {
                     type: "user",
                     id: "1234567890",
                     attributes: {
-                        zipCode: "11238",
                         enrolledRewards: ["CARDLINKED"],
                         email: "user@example.com",
                         hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                        phoneNumber: "+14155552671",
                         birthYear: "1990",
                         historicalTransactionsSent: true,
+                        phoneNumbers: [
+                            { number: "+14155552671", type: "MOBILE" },
+                            { number: "+12125550188", type: "HOME" },
+                        ],
+                        postalCodes: [
+                            { code: "11238", type: "PHYSICAL" },
+                            { code: "10028", type: "BILLING" },
+                        ],
+                        federatedUserId: "9876543210",
                     },
                 },
             ],
@@ -63,13 +77,32 @@ describe("UsersClient", () => {
                     type: "user",
                     id: "1234567890",
                     attributes: {
-                        zipCode: "11238",
                         enrolledRewards: ["CARDLINKED"],
                         email: "user@example.com",
                         hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                        phoneNumber: "+14155552671",
                         birthYear: "1990",
                         historicalTransactionsSent: true,
+                        phoneNumbers: [
+                            {
+                                number: "+14155552671",
+                                type: "MOBILE",
+                            },
+                            {
+                                number: "+12125550188",
+                                type: "HOME",
+                            },
+                        ],
+                        postalCodes: [
+                            {
+                                code: "11238",
+                                type: "PHYSICAL",
+                            },
+                            {
+                                code: "10028",
+                                type: "BILLING",
+                            },
+                        ],
+                        federatedUserId: "9876543210",
                     },
                 },
             ],
@@ -103,29 +136,30 @@ describe("UsersClient", () => {
             .post("/v2/issuers/organizationId/users")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(207)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.users.create("organizationId", {
-            data: [
-                {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+        await expect(async () => {
+            return await client.users.create("organizationId", {
+                data: [
+                    {
+                        type: "user",
+                        id: "id",
+                        attributes: {
+                            enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                        },
                     },
-                },
-                {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    {
+                        type: "user",
+                        id: "id",
+                        attributes: {
+                            enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                        },
                     },
-                },
-            ],
-        });
-        expect(response).toEqual(KardApi.MultiStatus);
+                ],
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("create (3)", async () => {
@@ -206,7 +240,7 @@ describe("UsersClient", () => {
             .post("/v2/issuers/organizationId/users")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -229,7 +263,7 @@ describe("UsersClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.ConflictError);
     });
 
     test("create (5)", async () => {
@@ -258,7 +292,7 @@ describe("UsersClient", () => {
             .post("/v2/issuers/organizationId/users")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(500)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -281,7 +315,7 @@ describe("UsersClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
     });
 
     test("create (6)", async () => {
@@ -310,7 +344,7 @@ describe("UsersClient", () => {
             .post("/v2/issuers/organizationId/users")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(409)
+            .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -333,378 +367,7 @@ describe("UsersClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.ConflictError);
-    });
-
-    test("update (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: {
-                type: "user",
-                id: "1234567890",
-                attributes: {
-                    zipCode: "11238",
-                    enrolledRewards: ["CARDLINKED"],
-                    email: "user@example.com",
-                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phoneNumber: "+14155552671",
-                    birthYear: "1990",
-                },
-            },
-        };
-        const rawResponseBody = {
-            data: {
-                type: "user",
-                id: "1234567890",
-                attributes: {
-                    zipCode: "11238",
-                    enrolledRewards: ["CARDLINKED"],
-                    email: "user@example.com",
-                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phoneNumber: "+14155552671",
-                    birthYear: "1990",
-                    historicalTransactionsSent: true,
-                    phoneNumbers: [
-                        { number: "+14155552671", type: "MOBILE" },
-                        { number: "+12125550188", type: "HOME" },
-                    ],
-                    postalCodes: [
-                        { code: "11238", type: "PHYSICAL" },
-                        { code: "10028", type: "BILLING" },
-                    ],
-                },
-            },
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organization-123/users/user-123")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.users.update("organization-123", "user-123", {
-            data: {
-                type: "user",
-                id: "1234567890",
-                attributes: {
-                    zipCode: "11238",
-                    enrolledRewards: ["CARDLINKED"],
-                    email: "user@example.com",
-                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phoneNumber: "+14155552671",
-                    birthYear: "1990",
-                },
-            },
-        });
-        expect(response).toEqual(rawResponseBody);
-    });
-
-    test("update (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organizationId/users/userId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.update("organizationId", "userId", {
-                data: {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
-    });
-
-    test("update (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organizationId/users/userId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.update("organizationId", "userId", {
-                data: {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("update (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organizationId/users/userId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.update("organizationId", "userId", {
-                data: {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
-                    },
-                },
-            });
         }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("update (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organizationId/users/userId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.update("organizationId", "userId", {
-                data: {
-                    type: "user",
-                    id: "id",
-                    attributes: {
-                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
-    });
-
-    test("delete (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { data: { type: "user", id: "1234567890", attributes: {} } };
-
-        server
-            .mockEndpoint()
-            .delete("/v2/issuers/organization-123/users/user-123")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.users.delete("organization-123", "user-123");
-        expect(response).toEqual(rawResponseBody);
-    });
-
-    test("delete (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .delete("/v2/issuers/organizationId/users/userId")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.delete("organizationId", "userId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
-    });
-
-    test("delete (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .delete("/v2/issuers/organizationId/users/userId")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.delete("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("delete (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .delete("/v2/issuers/organizationId/users/userId")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.delete("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("delete (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .delete("/v2/issuers/organizationId/users/userId")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.users.delete("organizationId", "userId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
     });
 
     test("get (1)", async () => {
@@ -721,11 +384,9 @@ describe("UsersClient", () => {
                 type: "user",
                 id: "1234567890",
                 attributes: {
-                    zipCode: "11238",
                     enrolledRewards: ["CARDLINKED"],
                     email: "user@example.com",
                     hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phoneNumber: "+14155552671",
                     birthYear: "1990",
                     historicalTransactionsSent: true,
                     phoneNumbers: [
@@ -736,6 +397,7 @@ describe("UsersClient", () => {
                         { code: "11238", type: "PHYSICAL" },
                         { code: "10028", type: "BILLING" },
                     ],
+                    federatedUserId: "9876543210",
                 },
             },
         };
@@ -801,13 +463,13 @@ describe("UsersClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId")
             .respondWith()
-            .statusCode(500)
+            .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.get("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("get (4)", async () => {
@@ -830,12 +492,506 @@ describe("UsersClient", () => {
             .mockEndpoint()
             .get("/v2/issuers/organizationId/users/userId")
             .respondWith()
-            .statusCode(404)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.users.get("organizationId", "userId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.get("organizationId", "userId");
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
+    test("update (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "user",
+                id: "1234567890",
+                attributes: {
+                    enrolledRewards: ["CARDLINKED"],
+                    email: "user@example.com",
+                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
+                    birthYear: "1990",
+                    phoneNumbers: [
+                        { number: "+14155552671", type: "MOBILE" },
+                        { number: "+12125550188", type: "HOME" },
+                    ],
+                    postalCodes: [
+                        { code: "11238", type: "PHYSICAL" },
+                        { code: "10028", type: "BILLING" },
+                    ],
+                    federatedUserId: "9876543210",
+                },
+            },
+        };
+        const rawResponseBody = {
+            data: {
+                type: "user",
+                id: "1234567890",
+                attributes: {
+                    enrolledRewards: ["CARDLINKED"],
+                    email: "user@example.com",
+                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
+                    birthYear: "1990",
+                    historicalTransactionsSent: true,
+                    phoneNumbers: [
+                        { number: "+14155552671", type: "MOBILE" },
+                        { number: "+12125550188", type: "HOME" },
+                    ],
+                    postalCodes: [
+                        { code: "11238", type: "PHYSICAL" },
+                        { code: "10028", type: "BILLING" },
+                    ],
+                    federatedUserId: "9876543210",
+                },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organization-123/users/user-123")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.update("organization-123", "user-123", {
+            data: {
+                type: "user",
+                id: "1234567890",
+                attributes: {
+                    enrolledRewards: ["CARDLINKED"],
+                    email: "user@example.com",
+                    hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
+                    birthYear: "1990",
+                    phoneNumbers: [
+                        {
+                            number: "+14155552671",
+                            type: "MOBILE",
+                        },
+                        {
+                            number: "+12125550188",
+                            type: "HOME",
+                        },
+                    ],
+                    postalCodes: [
+                        {
+                            code: "11238",
+                            type: "PHYSICAL",
+                        },
+                        {
+                            code: "10028",
+                            type: "BILLING",
+                        },
+                    ],
+                    federatedUserId: "9876543210",
+                },
+            },
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("update (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/users/userId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.update("organizationId", "userId", {
+                data: {
+                    type: "user",
+                    id: "id",
+                    attributes: {
+                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("update (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/users/userId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.update("organizationId", "userId", {
+                data: {
+                    type: "user",
+                    id: "id",
+                    attributes: {
+                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("update (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/users/userId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.update("organizationId", "userId", {
+                data: {
+                    type: "user",
+                    id: "id",
+                    attributes: {
+                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("update (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/users/userId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.update("organizationId", "userId", {
+                data: {
+                    type: "user",
+                    id: "id",
+                    attributes: {
+                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("update (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: { type: "user", id: "id", attributes: { enrolledRewards: ["CARDLINKED", "CARDLINKED"] } },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/users/userId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.update("organizationId", "userId", {
+                data: {
+                    type: "user",
+                    id: "id",
+                    attributes: {
+                        enrolledRewards: ["CARDLINKED", "CARDLINKED"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
+    test("delete (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { data: { type: "user", id: "1234567890", attributes: {} } };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organization-123/users/user-123")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.delete("organization-123", "user-123");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("delete (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.delete("organizationId", "userId");
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("delete (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.delete("organizationId", "userId");
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("delete (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.delete("organizationId", "userId");
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("delete (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.delete("organizationId", "userId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("delete (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/users/userId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.users.delete("organizationId", "userId");
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

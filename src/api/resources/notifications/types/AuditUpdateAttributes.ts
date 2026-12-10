@@ -23,6 +23,7 @@ export interface AuditUpdateAttributes {
     /**
      * Resolution Code - Enum. field is available when audit is status CLOSED.
      * <ul>
+     *
      *   <li>`5001` : Transaction will be deleted</li>
      *   <li>`5002` : Settlement amount will be adjusted</li>
      *   <li>`5003` : Return amount will be adjusted</li>

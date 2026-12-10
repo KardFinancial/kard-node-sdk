@@ -2,4 +2,4 @@
 
 import type * as KardApi from "../../../../../index.js";
 
-export interface CategoryData extends KardApi.users.CategoryIdentifier {}
+export type CategoryData = KardApi.users.CategoryIdentifier;

@@ -2,50 +2,6 @@
 
 import type * as KardApi from "../../../index.js";
 
-/**
- * @example
- *     {
- *         data: [{
- *                 type: "user",
- *                 id: "1234567890",
- *                 attributes: {
- *                     zipCode: "11238",
- *                     enrolledRewards: [KardApi.EnrolledRewardsType.Cardlinked],
- *                     email: "user@example.com",
- *                     hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
- *                     phoneNumber: "+14155552671",
- *                     birthYear: "1990",
- *                     historicalTransactionsSent: true
- *                 }
- *             }]
- *     }
- *
- * @example
- *     {
- *         data: [{
- *                 type: "user",
- *                 id: "1234567890",
- *                 attributes: {
- *                     enrolledRewards: [KardApi.EnrolledRewardsType.Cardlinked],
- *                     email: "user@example.com",
- *                     phoneNumbers: [{
- *                             number: "+14155552671",
- *                             type: KardApi.PhoneNumberType.Mobile
- *                         }, {
- *                             number: "+12125550188",
- *                             type: KardApi.PhoneNumberType.Home
- *                         }],
- *                     postalCodes: [{
- *                             code: "11238",
- *                             type: KardApi.PostalCodeType.Physical
- *                         }, {
- *                             code: "10028",
- *                             type: KardApi.PostalCodeType.Billing
- *                         }]
- *                 }
- *             }]
- *     }
- */
 export interface CreateUsersObject {
     data: KardApi.UserRequestDataUnion[];
 }

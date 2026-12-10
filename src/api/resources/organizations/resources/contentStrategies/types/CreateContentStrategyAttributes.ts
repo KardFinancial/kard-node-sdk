@@ -4,18 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for creating a content strategy
- *
- * @example
- *     {
- *         name: "Featured Travel",
- *         sort: KardApi.organizations.ContentStrategySort.HighestCashback,
- *         filters: {
- *             offerFeatures: [KardApi.organizations.OfferFeatures.Interactive]
- *         },
- *         categories: [KardApi.CategoryOption.Travel],
- *         categoryExclusions: [KardApi.CategoryOption.Gas],
- *         merchantExclusions: ["merchant-abc"]
- *     }
  */
 export interface CreateContentStrategyAttributes {
     /** Name of the content strategy (unique within an organization) */

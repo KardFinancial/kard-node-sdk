@@ -3,6 +3,7 @@
 export interface AuditAttributes {
     /**
      * Audit Code - Enum. Please submit the code that is most relevant to your audit request.
+     *
      *             <ul>
      *               <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
      *               <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>

@@ -23,16 +23,138 @@ export class PlacementsClient {
     }
 
     /**
+     * List placements belonging to the authenticated organization
+     *
+     * @param {string} organizationId - Unique identifier of the organization
+     * @param {KardApi.organizations.ListPlacementsRequest} request
+     * @param {PlacementsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.BadRequestError}
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.organizations.placements.list("organizationId")
+     */
+    public list(
+        organizationId: string,
+        request: KardApi.organizations.ListPlacementsRequest = {},
+        requestOptions?: PlacementsClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.organizations.PlacementListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__list(organizationId, request, requestOptions));
+    }
+
+    private async __list(
+        organizationId: string,
+        request: KardApi.organizations.ListPlacementsRequest = {},
+        requestOptions?: PlacementsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.organizations.PlacementListResponse>> {
+        const {
+            "filter[type]": filterType,
+            "filter[name]": filterName,
+            "filter[contentStrategyId]": filterContentStrategyId,
+            include,
+            "page[after]": pageAfter,
+            "page[size]": pageSize,
+        } = request;
+        const _queryParams: Record<string, unknown> = {
+            "filter[type]": filterType != null ? filterType : undefined,
+            "filter[name]": filterName,
+            "filter[contentStrategyId]": filterContentStrategyId,
+            include,
+            "page[after]": pageAfter,
+            "page[size]": pageSize,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/placements`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as KardApi.organizations.PlacementListResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/issuers/{organizationId}/placements",
+        );
+    }
+
+    /**
      * Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
      *
      * @param {string} organizationId - Unique identifier of the organization
      * @param {KardApi.organizations.CreatePlacementRequestBody} request
      * @param {PlacementsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -154,23 +276,25 @@ export class PlacementsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -197,124 +321,6 @@ export class PlacementsClient {
     }
 
     /**
-     * List placements belonging to the authenticated organization
-     *
-     * @param {string} organizationId - Unique identifier of the organization
-     * @param {KardApi.organizations.ListPlacementsRequest} request
-     * @param {PlacementsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
-     * @throws {@link KardApi.InternalServerError}
-     *
-     * @example
-     *     await client.organizations.placements.list("organizationId")
-     */
-    public list(
-        organizationId: string,
-        request: KardApi.organizations.ListPlacementsRequest = {},
-        requestOptions?: PlacementsClient.RequestOptions,
-    ): core.HttpResponsePromise<KardApi.organizations.PlacementListResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__list(organizationId, request, requestOptions));
-    }
-
-    private async __list(
-        organizationId: string,
-        request: KardApi.organizations.ListPlacementsRequest = {},
-        requestOptions?: PlacementsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<KardApi.organizations.PlacementListResponse>> {
-        const {
-            "filter[type]": filterType,
-            "filter[name]": filterName,
-            "filter[contentStrategyId]": filterContentStrategyId,
-            include,
-            "page[after]": pageAfter,
-            "page[size]": pageSize,
-        } = request;
-        const _queryParams: Record<string, unknown> = {
-            "filter[type]": filterType != null ? filterType : undefined,
-            "filter[name]": filterName,
-            "filter[contentStrategyId]": filterContentStrategyId,
-            include,
-            "page[after]": pageAfter,
-            "page[size]": pageSize,
-        };
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.KardApiEnvironment.Production,
-                `v2/issuers/${core.url.encodePathParam(organizationId)}/placements`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: _response.body as KardApi.organizations.PlacementListResponse,
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new KardApi.UnauthorizedError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.KardApiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/issuers/{organizationId}/placements",
-        );
-    }
-
-    /**
      * Retrieve a specific placement
      *
      * @param {string} organizationId - Unique identifier of the organization
@@ -324,7 +330,8 @@ export class PlacementsClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -386,12 +393,14 @@ export class PlacementsClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -425,10 +434,11 @@ export class PlacementsClient {
      * @param {KardApi.organizations.UpdatePlacementRequestBody} request
      * @param {PlacementsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -493,23 +503,25 @@ export class PlacementsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -544,7 +556,8 @@ export class PlacementsClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -597,12 +610,14 @@ export class PlacementsClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -625,6 +640,133 @@ export class PlacementsClient {
             _response.rawResponse,
             "DELETE",
             "/v2/issuers/{organizationId}/placements/{placementId}",
+        );
+    }
+
+    /**
+     * Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+     *
+     * @param {string} organizationId - Unique identifier of the organization
+     * @param {KardApi.organizations.CreateOnDemandPlacementRequestBody} request
+     * @param {PlacementsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.BadRequestError}
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.organizations.placements.createOnDemand("org-123", {
+     *         data: {
+     *             type: "placementOnDemand",
+     *             attributes: {
+     *                 medium: "push",
+     *                 placementId: "01961e5a-b74c-7d42-8456-d3a1f2c90e71"
+     *             }
+     *         }
+     *     })
+     *
+     * @example
+     *     await client.organizations.placements.createOnDemand("org-123", {
+     *         data: {
+     *             type: "placementOnDemand",
+     *             attributes: {
+     *                 medium: "email",
+     *                 offerIds: ["629fc220b7a4290009a188ec"]
+     *             }
+     *         }
+     *     })
+     */
+    public createOnDemand(
+        organizationId: string,
+        request: KardApi.organizations.CreateOnDemandPlacementRequestBody,
+        requestOptions?: PlacementsClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.organizations.OnDemandPlacementResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createOnDemand(organizationId, request, requestOptions));
+    }
+
+    private async __createOnDemand(
+        organizationId: string,
+        request: KardApi.organizations.CreateOnDemandPlacementRequestBody,
+        requestOptions?: PlacementsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.organizations.OnDemandPlacementResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/placements/onDemand`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryParameters: requestOptions?.queryParams,
+            requestType: "json",
+            body: request,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as KardApi.organizations.OnDemandPlacementResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v2/issuers/{organizationId}/placements/onDemand",
         );
     }
 }

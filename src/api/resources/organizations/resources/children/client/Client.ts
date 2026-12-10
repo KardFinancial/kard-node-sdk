@@ -31,7 +31,8 @@ export class ChildrenClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -92,12 +93,14 @@ export class ChildrenClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -130,10 +133,11 @@ export class ChildrenClient {
      * @param {KardApi.organizations.CreateChildRequestBody} request
      * @param {ChildrenClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
      * @throws {@link KardApi.ConflictError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -193,23 +197,25 @@ export class ChildrenClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
                     throw new KardApi.ConflictError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -244,7 +250,8 @@ export class ChildrenClient {
      *
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -300,12 +307,14 @@ export class ChildrenClient {
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -332,6 +341,102 @@ export class ChildrenClient {
     }
 
     /**
+     * Delete a child organization
+     *
+     * @param {string} organizationId - Unique identifier of the parent organization
+     * @param {string} childId - Unique identifier of the child organization
+     * @param {ChildrenClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
+     *
+     * @example
+     *     await client.organizations.children.delete("organizationId", "childId")
+     */
+    public delete(
+        organizationId: string,
+        childId: string,
+        requestOptions?: ChildrenClient.RequestOptions,
+    ): core.HttpResponsePromise<KardApi.DeleteResourceResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(organizationId, childId, requestOptions));
+    }
+
+    private async __delete(
+        organizationId: string,
+        childId: string,
+        requestOptions?: ChildrenClient.RequestOptions,
+    ): Promise<core.WithRawResponse<KardApi.DeleteResourceResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.KardApiEnvironment.Production,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/children/${core.url.encodePathParam(childId)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as KardApi.DeleteResourceResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.KardApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/v2/issuers/{organizationId}/children/{childId}",
+        );
+    }
+
+    /**
      * Update a child organization. Only the name can be changed.
      *
      * @param {string} organizationId - Unique identifier of the parent organization
@@ -339,10 +444,11 @@ export class ChildrenClient {
      * @param {KardApi.organizations.UpdateChildRequestBody} request
      * @param {ChildrenClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
      * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InvalidRequest}
-     * @throws {@link KardApi.DoesNotExistError}
+     * @throws {@link KardApi.NotFoundError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
      *
      * @example
@@ -402,23 +508,25 @@ export class ChildrenClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 400:
-                    throw new KardApi.InvalidRequest(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 404:
-                    throw new KardApi.DoesNotExistError(
+                    throw new KardApi.NotFoundError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -440,99 +548,6 @@ export class ChildrenClient {
             _response.error,
             _response.rawResponse,
             "PATCH",
-            "/v2/issuers/{organizationId}/children/{childId}",
-        );
-    }
-
-    /**
-     * Delete a child organization
-     *
-     * @param {string} organizationId - Unique identifier of the parent organization
-     * @param {string} childId - Unique identifier of the child organization
-     * @param {ChildrenClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link KardApi.UnauthorizedError}
-     * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.DoesNotExistError}
-     * @throws {@link KardApi.InternalServerError}
-     *
-     * @example
-     *     await client.organizations.children.delete("organizationId", "childId")
-     */
-    public delete(
-        organizationId: string,
-        childId: string,
-        requestOptions?: ChildrenClient.RequestOptions,
-    ): core.HttpResponsePromise<KardApi.DeleteResourceResponse> {
-        return core.HttpResponsePromise.fromPromise(this.__delete(organizationId, childId, requestOptions));
-    }
-
-    private async __delete(
-        organizationId: string,
-        childId: string,
-        requestOptions?: ChildrenClient.RequestOptions,
-    ): Promise<core.WithRawResponse<KardApi.DeleteResourceResponse>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            requestOptions?.headers,
-        );
-        const _response = await core.fetcher({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.KardApiEnvironment.Production,
-                `v2/issuers/${core.url.encodePathParam(organizationId)}/children/${core.url.encodePathParam(childId)}`,
-            ),
-            method: "DELETE",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as KardApi.DeleteResourceResponse, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new KardApi.UnauthorizedError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 404:
-                    throw new KardApi.DoesNotExistError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                default:
-                    throw new errors.KardApiError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "DELETE",
             "/v2/issuers/{organizationId}/children/{childId}",
         );
     }

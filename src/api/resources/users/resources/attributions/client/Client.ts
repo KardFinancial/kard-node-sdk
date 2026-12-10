@@ -32,9 +32,10 @@ export class AttributionsClient {
      * @param {KardApi.users.CreateAttributionRequestObject} request
      * @param {AttributionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      *
      * @example
      *     await client.users.attributions.create("organization-123", "user-123", {
@@ -91,7 +92,7 @@ export class AttributionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/attributions`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/attributions`,
             ),
             method: "POST",
             headers: _headers,
@@ -114,18 +115,23 @@ export class AttributionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -156,9 +162,10 @@ export class AttributionsClient {
      * @param {KardApi.users.ActivateOfferRequest} request
      * @param {AttributionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      *
      * @example
      *     await client.users.attributions.activate("organization-123", "user-123", "offer-456")
@@ -202,7 +209,7 @@ export class AttributionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers/${core.url.encodePathParam(offerId)}/activate`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers/${core.url.encodePathParam(offerId)}/activate`,
             ),
             method: "POST",
             headers: _headers,
@@ -219,18 +226,23 @@ export class AttributionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -261,9 +273,10 @@ export class AttributionsClient {
      * @param {KardApi.users.BoostOfferRequest} request
      * @param {AttributionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      *
      * @example
      *     await client.users.attributions.boost("organization-123", "user-123", "offer-456")
@@ -307,7 +320,7 @@ export class AttributionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers/${core.url.encodePathParam(offerId)}/boost`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/offers/${core.url.encodePathParam(offerId)}/boost`,
             ),
             method: "POST",
             headers: _headers,
@@ -324,18 +337,23 @@ export class AttributionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -372,9 +390,10 @@ export class AttributionsClient {
      * @param {string} slotId - Stable identifier for the slot within the placement
      * @param {AttributionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
      * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
      *
      * @example
      *     await client.users.attributions.activatePlacementSlot("organization-123", "user-123", "018f8d6b-1abc-7def-9012-345678901234", "slot-a")
@@ -409,7 +428,7 @@ export class AttributionsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/placements/${core.url.encodePathParam(placementId)}/slot/${core.url.encodePathParam(slotId)}/activate`,
+                `v2/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/placements/${core.url.encodePathParam(placementId)}/slot/${core.url.encodePathParam(slotId)}/activate`,
             ),
             method: "POST",
             headers: _headers,
@@ -429,18 +448,23 @@ export class AttributionsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new KardApi.BadRequestError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 400:
-                    throw new KardApi.InvalidRequest(
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

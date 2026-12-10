@@ -26,6 +26,7 @@ export * from "./LocationSortOptions.js";
 export * from "./LocationsResponseObject.js";
 export * from "./OfferCommonFields.js";
 export * from "./OfferDataUnion.js";
+export * from "./OfferLinks.js";
 export * from "./OfferRelationship.js";
 export * from "./OfferSortOptions.js";
 export * from "./OffersMeta.js";

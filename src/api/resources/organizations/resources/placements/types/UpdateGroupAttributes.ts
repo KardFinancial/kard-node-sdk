@@ -4,17 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for updating a group placement. All fields are required.
- *
- * @example
- *     {
- *         name: "Updated Collection",
- *         slots: [{
- *                 slotId: "01961e5a-b59c-7f77-9d8c-4d0af3ce7b9a",
- *                 placementId: "01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
- *                 alias: "primary",
- *                 shortDescription: "Seasonal picks"
- *             }]
- *     }
  */
 export interface UpdateGroupAttributes {
     /** Name of the placement */

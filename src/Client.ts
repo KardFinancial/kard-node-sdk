@@ -2,6 +2,7 @@
 
 import { AuthClient } from "./api/resources/auth/client/Client.js";
 import { FilesClient } from "./api/resources/files/client/Client.js";
+import { IssuersClient } from "./api/resources/issuers/client/Client.js";
 import { NotificationsClient } from "./api/resources/notifications/client/Client.js";
 import { OrganizationsClient } from "./api/resources/organizations/client/Client.js";
 import { PingClient } from "./api/resources/ping/client/Client.js";
@@ -21,11 +22,12 @@ export class KardApiClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<KardApiClient.Options>;
     protected _auth: AuthClient | undefined;
     protected _files: FilesClient | undefined;
-    protected _notifications: NotificationsClient | undefined;
     protected _organizations: OrganizationsClient | undefined;
     protected _ping: PingClient | undefined;
     protected _transactions: TransactionsClient | undefined;
     protected _users: UsersClient | undefined;
+    protected _notifications: NotificationsClient | undefined;
+    protected _issuers: IssuersClient | undefined;
 
     constructor(options: KardApiClient.Options = {}) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -37,10 +39,6 @@ export class KardApiClient {
 
     public get files(): FilesClient {
         return (this._files ??= new FilesClient(this._options));
-    }
-
-    public get notifications(): NotificationsClient {
-        return (this._notifications ??= new NotificationsClient(this._options));
     }
 
     public get organizations(): OrganizationsClient {
@@ -57,6 +55,14 @@ export class KardApiClient {
 
     public get users(): UsersClient {
         return (this._users ??= new UsersClient(this._options));
+    }
+
+    public get notifications(): NotificationsClient {
+        return (this._notifications ??= new NotificationsClient(this._options));
+    }
+
+    public get issuers(): IssuersClient {
+        return (this._issuers ??= new IssuersClient(this._options));
     }
 
     /**

@@ -5,7 +5,6 @@ export * from "./PhoneNumber.js";
 export * from "./PhoneNumberType.js";
 export * from "./PostalCode.js";
 export * from "./PostalCodeType.js";
-export * from "./UpdateUserObject.js";
 export * from "./UpdateUserRequestAttributes.js";
 export * from "./UpdateUserRequestData.js";
 export * from "./UpdateUserRequestDataUnion.js";

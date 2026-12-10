@@ -4,16 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for updating a push-notification placement. All fields are required.
- *
- * @example
- *     {
- *         name: "Updated Alert",
- *         cadence: {
- *             frequency: KardApi.organizations.CadenceFrequency.Weekly,
- *             timeOfDay: "14:00",
- *             dayOfWeek: KardApi.organizations.DayOfWeek.Fri
- *         }
- *     }
  */
 export interface UpdatePushNotificationAttributes {
     /** Name of the placement */

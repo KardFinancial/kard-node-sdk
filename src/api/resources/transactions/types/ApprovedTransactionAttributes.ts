@@ -9,4 +9,6 @@ export interface ApprovedTransactionAttributes {
     transactionAmountInCents: number;
     /** Timestamp of the transaction in ISO 8601 format */
     transactionTimestamp: string;
+    /** Post experience survey URL, if available. This will be present for rewards associated with local offers. */
+    surveyUrl?: string | undefined;
 }

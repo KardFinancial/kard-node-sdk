@@ -4,17 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for creating an email placement
- *
- * @example
- *     {
- *         name: "Weekly Deals Email",
- *         availableSlots: 10,
- *         cadence: {
- *             frequency: KardApi.organizations.CadenceFrequency.Weekly,
- *             timeOfDay: "10:00",
- *             dayOfWeek: KardApi.organizations.DayOfWeek.Mon
- *         }
- *     }
  */
 export interface CreateEmailAttributes {
     /** Name of the placement */

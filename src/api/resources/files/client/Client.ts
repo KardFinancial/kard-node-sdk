@@ -32,17 +32,18 @@ export class FilesClient {
      * @param {KardApi.GetFilesMetadataRequest} request
      * @param {FilesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.ForbiddenError}
-     * @throws {@link KardApi.InternalServerError}
-     * @throws {@link KardApi.InvalidRequest}
+     * @throws {@link KardApi.BadRequestError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.ForbiddenError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.files.getMetadata("organization-123", {
      *         "page[size]": 5,
-     *         "filter[dateFrom]": "2025-02-20T21:56:23Z",
-     *         "filter[dateTo]": "2025-03-20T21:56:23Z",
-     *         "filter[fileType]": "earnedRewardApprovedDailyReconciliationFile",
+     *         "filter[dateFrom]": "2026-08-01T00:00:00Z",
+     *         "filter[dateTo]": "2026-08-31T23:59:59Z",
+     *         "filter[fileType]": "payoutReconciliationFile",
      *         sort: "-sentDate"
      *     })
      */
@@ -105,23 +106,25 @@ export class FilesClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 403:
-                    throw new KardApi.ForbiddenError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
-                case 500:
-                    throw new KardApi.InternalServerError(
-                        _response.error.body as KardApi.ErrorResponse,
-                        _response.rawResponse,
-                    );
                 case 400:
-                    throw new KardApi.InvalidRequest(
+                    throw new KardApi.BadRequestError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
                 case 401:
                     throw new KardApi.UnauthorizedError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new KardApi.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

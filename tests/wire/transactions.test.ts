@@ -25,6 +25,7 @@ describe("TransactionsClient", () => {
                         subtotal: 800,
                         currency: "USD",
                         direction: "DEBIT",
+                        classification: "PURCHASE",
                         paymentType: "CARD",
                         description: "ADVANCEAUTO",
                         description2: "ADVANCEAUTO",
@@ -87,6 +88,7 @@ describe("TransactionsClient", () => {
                         subtotal: 800,
                         currency: "USD",
                         direction: "DEBIT",
+                        classification: "PURCHASE",
                         paymentType: "CARD",
                         description: "ADVANCEAUTO",
                         description2: "ADVANCEAUTO",
@@ -244,7 +246,6 @@ describe("TransactionsClient", () => {
             ],
         };
         const rawResponseBody = {
-            data: { type: "type", id: "id", attributes: { status: "queued", message: "message" } },
             errors: [
                 { status: "status", title: "title", detail: "detail" },
                 { status: "status", title: "title", detail: "detail" },
@@ -256,47 +257,48 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/transactions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(207)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.transactions.create("organizationId", {
-            data: [
-                {
-                    type: "transaction",
-                    id: "id",
-                    attributes: {
-                        userId: "userId",
-                        amount: 1,
-                        status: "APPROVED",
-                        currency: "currency",
-                        description: "description",
-                        cardBIN: "cardBIN",
-                        cardLastFour: "cardLastFour",
-                        direction: "DEBIT",
-                        paymentType: "CARD",
-                        transactionId: "transactionId",
+        await expect(async () => {
+            return await client.transactions.create("organizationId", {
+                data: [
+                    {
+                        type: "transaction",
+                        id: "id",
+                        attributes: {
+                            userId: "userId",
+                            amount: 1,
+                            status: "APPROVED",
+                            currency: "currency",
+                            description: "description",
+                            cardBIN: "cardBIN",
+                            cardLastFour: "cardLastFour",
+                            direction: "DEBIT",
+                            paymentType: "CARD",
+                            transactionId: "transactionId",
+                        },
                     },
-                },
-                {
-                    type: "transaction",
-                    id: "id",
-                    attributes: {
-                        userId: "userId",
-                        amount: 1,
-                        status: "APPROVED",
-                        currency: "currency",
-                        description: "description",
-                        cardBIN: "cardBIN",
-                        cardLastFour: "cardLastFour",
-                        direction: "DEBIT",
-                        paymentType: "CARD",
-                        transactionId: "transactionId",
+                    {
+                        type: "transaction",
+                        id: "id",
+                        attributes: {
+                            userId: "userId",
+                            amount: 1,
+                            status: "APPROVED",
+                            currency: "currency",
+                            description: "description",
+                            cardBIN: "cardBIN",
+                            cardLastFour: "cardLastFour",
+                            direction: "DEBIT",
+                            paymentType: "CARD",
+                            transactionId: "transactionId",
+                        },
                     },
-                },
-            ],
-        });
-        expect(response).toEqual(KardApi.CreateIncomingTransactionsMultiStatus);
+                ],
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("create (4)", async () => {
@@ -455,7 +457,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/transactions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(500)
+            .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -496,7 +498,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.ConflictError);
     });
 
     test("create (6)", async () => {
@@ -555,7 +557,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/transactions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -596,7 +598,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
     });
 
     test("create (7)", async () => {
@@ -655,7 +657,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/transactions")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(409)
+            .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -696,7 +698,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.ConflictError);
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("createFraudMarkers (1)", async () => {
@@ -752,10 +754,6 @@ describe("TransactionsClient", () => {
             ],
         };
         const rawResponseBody = {
-            data: [
-                { id: "id", type: "type", attributes: { userId: "userId" } },
-                { id: "id", type: "type", attributes: { userId: "userId" } },
-            ],
             errors: [
                 { status: "status", title: "title", detail: "detail" },
                 { status: "status", title: "title", detail: "detail" },
@@ -767,29 +765,30 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/fraud")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(207)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.transactions.createFraudMarkers("organizationId", {
-            data: [
-                {
-                    id: "id",
-                    type: "type",
-                    attributes: {
-                        userId: "userId",
+        await expect(async () => {
+            return await client.transactions.createFraudMarkers("organizationId", {
+                data: [
+                    {
+                        id: "id",
+                        type: "type",
+                        attributes: {
+                            userId: "userId",
+                        },
                     },
-                },
-                {
-                    id: "id",
-                    type: "type",
-                    attributes: {
-                        userId: "userId",
+                    {
+                        id: "id",
+                        type: "type",
+                        attributes: {
+                            userId: "userId",
+                        },
                     },
-                },
-            ],
-        });
-        expect(response).toEqual(KardApi.FraudMultiStatus);
+                ],
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("createFraudMarkers (3)", async () => {
@@ -870,7 +869,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/fraud")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(500)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -893,7 +892,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InternalServerError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
     });
 
     test("createFraudMarkers (5)", async () => {
@@ -922,7 +921,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/fraud")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -945,7 +944,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("createAudits (1)", async () => {
@@ -1046,33 +1045,34 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/users/userId/audits")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(207)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.transactions.createAudits("organizationId", "userId", {
-            data: [
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
+        await expect(async () => {
+            return await client.transactions.createAudits("organizationId", "userId", {
+                data: [
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
                     },
-                },
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
                     },
-                },
-            ],
-        });
-        expect(response).toEqual(KardApi.CreateAuditMultiStatus);
+                ],
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("createAudits (3)", async () => {
@@ -1189,150 +1189,6 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/users/userId/audits")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.transactions.createAudits("organizationId", "userId", {
-                data: [
-                    {
-                        type: "audit",
-                        attributes: {
-                            auditCode: 1,
-                            merchantName: "merchantName",
-                            auditDescription: "auditDescription",
-                            transactionId: "transactionId",
-                        },
-                    },
-                    {
-                        type: "audit",
-                        attributes: {
-                            auditCode: 1,
-                            merchantName: "merchantName",
-                            auditDescription: "auditDescription",
-                            transactionId: "transactionId",
-                        },
-                    },
-                ],
-            });
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
-    test("createAudits (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: [
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
-                    },
-                },
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
-                    },
-                },
-            ],
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/users/userId/audits")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.transactions.createAudits("organizationId", "userId", {
-                data: [
-                    {
-                        type: "audit",
-                        attributes: {
-                            auditCode: 1,
-                            merchantName: "merchantName",
-                            auditDescription: "auditDescription",
-                            transactionId: "transactionId",
-                        },
-                    },
-                    {
-                        type: "audit",
-                        attributes: {
-                            auditCode: 1,
-                            merchantName: "merchantName",
-                            auditDescription: "auditDescription",
-                            transactionId: "transactionId",
-                        },
-                    },
-                ],
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("createAudits (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: [
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
-                    },
-                },
-                {
-                    type: "audit",
-                    attributes: {
-                        auditCode: 1,
-                        merchantName: "merchantName",
-                        auditDescription: "auditDescription",
-                        transactionId: "transactionId",
-                    },
-                },
-            ],
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/users/userId/audits")
-            .jsonBody(rawRequestBody)
-            .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
@@ -1360,10 +1216,10 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
-    test("createAudits (7)", async () => {
+    test("createAudits (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1433,6 +1289,150 @@ describe("TransactionsClient", () => {
                 ],
             });
         }).rejects.toThrow(KardApi.ConflictError);
+    });
+
+    test("createAudits (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: [
+                {
+                    type: "audit",
+                    attributes: {
+                        auditCode: 1,
+                        merchantName: "merchantName",
+                        auditDescription: "auditDescription",
+                        transactionId: "transactionId",
+                    },
+                },
+                {
+                    type: "audit",
+                    attributes: {
+                        auditCode: 1,
+                        merchantName: "merchantName",
+                        auditDescription: "auditDescription",
+                        transactionId: "transactionId",
+                    },
+                },
+            ],
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/users/userId/audits")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transactions.createAudits("organizationId", "userId", {
+                data: [
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
+                    },
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("createAudits (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: [
+                {
+                    type: "audit",
+                    attributes: {
+                        auditCode: 1,
+                        merchantName: "merchantName",
+                        auditDescription: "auditDescription",
+                        transactionId: "transactionId",
+                    },
+                },
+                {
+                    type: "audit",
+                    attributes: {
+                        auditCode: 1,
+                        merchantName: "merchantName",
+                        auditDescription: "auditDescription",
+                        transactionId: "transactionId",
+                    },
+                },
+            ],
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/users/userId/audits")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transactions.createAudits("organizationId", "userId", {
+                data: [
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
+                    },
+                    {
+                        type: "audit",
+                        attributes: {
+                            auditCode: 1,
+                            merchantName: "merchantName",
+                            auditDescription: "auditDescription",
+                            transactionId: "transactionId",
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(KardApi.InternalServerError);
     });
 
     test("createBulkTransactionsUploadUrl (1)", async () => {
@@ -1566,7 +1566,7 @@ describe("TransactionsClient", () => {
             .post("/v2/issuers/organizationId/transactions/uploads")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(403)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -1587,7 +1587,7 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.ForbiddenError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("createBulkTransactionsUploadUrl (4)", async () => {
@@ -1654,19 +1654,14 @@ describe("TransactionsClient", () => {
                 { type: "incomingTransactionsFile", attributes: { filename: "filename" } },
             ],
         };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
             .post("/v2/issuers/organizationId/transactions/uploads")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -1687,10 +1682,60 @@ describe("TransactionsClient", () => {
                     },
                 ],
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.ForbiddenError);
     });
 
     test("createBulkTransactionsUploadUrl (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: [
+                { type: "incomingTransactionsFile", attributes: { filename: "filename" } },
+                { type: "incomingTransactionsFile", attributes: { filename: "filename" } },
+            ],
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/transactions/uploads")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transactions.createBulkTransactionsUploadUrl("organizationId", {
+                data: [
+                    {
+                        type: "incomingTransactionsFile",
+                        attributes: {
+                            filename: "filename",
+                        },
+                    },
+                    {
+                        type: "incomingTransactionsFile",
+                        attributes: {
+                            filename: "filename",
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("createBulkTransactionsUploadUrl (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1871,7 +1916,7 @@ describe("TransactionsClient", () => {
 
         await expect(async () => {
             return await client.transactions.getEarnedRewards("organizationId", "userId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("GetEarnedRewards (3)", async () => {
@@ -1929,10 +1974,39 @@ describe("TransactionsClient", () => {
 
         await expect(async () => {
             return await client.transactions.getEarnedRewards("organizationId", "userId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("GetEarnedRewards (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/users/userId/earned-rewards")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transactions.getEarnedRewards("organizationId", "userId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("GetEarnedRewards (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,

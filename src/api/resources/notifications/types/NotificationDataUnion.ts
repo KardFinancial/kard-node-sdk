@@ -10,7 +10,9 @@ export type NotificationDataUnion =
     | KardApi.NotificationDataUnion.FileProcessingResult
     | KardApi.NotificationDataUnion.PushNotificationPlacementFile
     | KardApi.NotificationDataUnion.EmailNotificationPlacementFile
-    | KardApi.NotificationDataUnion.PayoutReconciliationFile;
+    | KardApi.NotificationDataUnion.PayoutReconciliationFile
+    | KardApi.NotificationDataUnion.AttributionEventsFile
+    | KardApi.NotificationDataUnion.UserTransferUpdate;
 
 export namespace NotificationDataUnion {
     export interface EarnedRewardApproved extends KardApi.EarnedRewardApprovedData {
@@ -43,5 +45,13 @@ export namespace NotificationDataUnion {
 
     export interface PayoutReconciliationFile extends KardApi.PayoutReconciliationFileData {
         type: "payoutReconciliationFile";
+    }
+
+    export interface AttributionEventsFile extends KardApi.AttributionEventsFileData {
+        type: "attributionEventsFile";
+    }
+
+    export interface UserTransferUpdate extends KardApi.UserTransferUpdateData {
+        type: "userTransferUpdate";
     }
 }

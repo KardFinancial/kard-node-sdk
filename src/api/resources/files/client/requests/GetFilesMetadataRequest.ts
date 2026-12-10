@@ -6,18 +6,18 @@ import type * as KardApi from "../../../../index.js";
  * @example
  *     {
  *         "page[size]": 5,
- *         "filter[dateFrom]": "2025-02-20T21:56:23Z",
- *         "filter[dateTo]": "2025-03-20T21:56:23Z",
- *         "filter[fileType]": "earnedRewardApprovedDailyReconciliationFile",
+ *         "filter[dateFrom]": "2026-08-01T00:00:00Z",
+ *         "filter[dateTo]": "2026-08-31T23:59:59Z",
+ *         "filter[fileType]": "payoutReconciliationFile",
  *         sort: "-sentDate"
  *     }
  */
 export interface GetFilesMetadataRequest {
-    /** Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month. */
+    /** Start of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month. */
     "filter[dateFrom]"?: string;
-    /** End date for filtering files (format ISO8601). If not provided, defaults to current date. */
+    /** End of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date. */
     "filter[dateTo]"?: string;
-    /** The document file type. */
+    /** File type to return. `payoutReconciliationFile` and its deprecated alias `monthlyReconciliationFile` return the same files; `type` on each record echoes the name used in the filter. */
     "filter[fileType]"?: KardApi.FileType;
     /** Number of items per page. Defaults to 10 if not specified and maximum value allowed 100 items per page. */
     "page[size]"?: number;

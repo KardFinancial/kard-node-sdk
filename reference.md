@@ -85,9 +85,9 @@ through potentially large sets of file metadata.
 ```typescript
 await client.files.getMetadata("organization-123", {
     "page[size]": 5,
-    "filter[dateFrom]": "2025-02-20T21:56:23Z",
-    "filter[dateTo]": "2025-03-20T21:56:23Z",
-    "filter[fileType]": "earnedRewardApprovedDailyReconciliationFile",
+    "filter[dateFrom]": "2026-08-01T00:00:00Z",
+    "filter[dateTo]": "2026-08-31T23:59:59Z",
+    "filter[fileType]": "payoutReconciliationFile",
     sort: "-sentDate"
 });
 
@@ -122,249 +122,6 @@ await client.files.getMetadata("organization-123", {
 <dd>
 
 **requestOptions:** `FilesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Subscriptions
-<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">get</a>(organizationId, { ...params }) -> KardApi.SubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
-<b>Required scopes:</b> `notifications:read`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.notifications.subscriptions.get("organization-123");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `KardApi.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.notifications.GetSubscriptionsRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SubscriptionsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.CreateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to subscribe to notification events.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.notifications.subscriptions.create("organization-123", {
-    data: [{
-            type: "subscription",
-            attributes: {
-                eventName: "earnedRewardApproved",
-                webhookUrl: "https://webhookUrl.com/post",
-                enabled: true
-            }
-        }]
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `KardApi.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.SubscriptionRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SubscriptionsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">update</a>(organizationId, subscriptionId, { ...params }) -> KardApi.UpdateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to update existing notification subscriptions.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.notifications.subscriptions.update("organization-123", "subscription-123", {
-    data: {
-        type: "subscription",
-        attributes: {
-            eventName: "earnedRewardApproved",
-            webhookUrl: "https://webhookUrl.com/post",
-            enabled: true
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `KardApi.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**subscriptionId:** `KardApi.SubscriptionId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.UpdateSubscriptionRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `SubscriptionsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -421,1159 +178,6 @@ await client.organizations.get();
 <dd>
 
 **requestOptions:** `OrganizationsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Children
-<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.ChildOrganizationListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List child organizations belonging to the authenticated issuer
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.children.list("organizationId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.organizations.ListChildrenRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChildrenClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.children.create("organizationId", {
-    data: {
-        type: "organization",
-        attributes: {
-            name: "name"
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.CreateChildRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChildrenClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">get</a>(organizationId, childId) -> KardApi.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.children.get("organizationId", "childId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChildrenClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">update</a>(organizationId, childId, { ...params }) -> KardApi.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Update a child organization. Only the name can be changed.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.children.update("organizationId", "childId", {
-    data: {
-        type: "organization",
-        attributes: {}
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.UpdateChildRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChildrenClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">delete</a>(organizationId, childId) -> KardApi.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.children.delete("organizationId", "childId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ChildrenClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## ContentStrategies
-<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a content strategy for the organization. The strategy name must be unique within the organization.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.contentStrategies.create("org-123", {
-    data: {
-        type: "contentStrategy",
-        attributes: {
-            name: "Featured Travel",
-            sort: "HIGHEST_CASHBACK",
-            filters: {
-                offerFeatures: ["INTERACTIVE"]
-            },
-            categories: ["Travel"],
-            categoryExclusions: ["Gas"],
-            merchantExclusions: ["merchant-abc"]
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.CreateContentStrategyRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ContentStrategiesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.ContentStrategyListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List content strategies belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.contentStrategies.list("organizationId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.organizations.ListContentStrategiesRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ContentStrategiesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">get</a>(organizationId, contentStrategyId) -> KardApi.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific content strategy
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.contentStrategies.get("organizationId", "contentStrategyId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ContentStrategiesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">update</a>(organizationId, contentStrategyId, { ...params }) -> KardApi.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.contentStrategies.update("organizationId", "contentStrategyId", {
-    data: {
-        type: "contentStrategy",
-        attributes: {
-            name: "name",
-            filters: {},
-            categories: ["Arts & Entertainment", "Arts & Entertainment"],
-            categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-            merchantExclusions: ["merchantExclusions", "merchantExclusions"]
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.UpdateContentStrategyRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ContentStrategiesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">delete</a>(organizationId, contentStrategyId) -> KardApi.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.contentStrategies.delete("organizationId", "contentStrategyId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ContentStrategiesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Placements
-<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.placements.create("org-123", {
-    data: {
-        type: "placement",
-        attributes: {
-            name: "Homepage Banner",
-            availableSlots: 5
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.CreatePlacementRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PlacementsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.PlacementListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List placements belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.placements.list("organizationId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.organizations.ListPlacementsRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PlacementsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">get</a>(organizationId, placementId, { ...params }) -> KardApi.PlacementResource</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.placements.get("organizationId", "placementId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.organizations.GetPlacementRequest` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PlacementsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">update</a>(organizationId, placementId, { ...params }) -> KardApi.PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.placements.update("organizationId", "placementId", {
-    data: {
-        type: "placement",
-        attributes: {
-            name: "name",
-            availableSlots: 1
-        }
-    }
-});
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `KardApi.UpdatePlacementRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PlacementsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">delete</a>(organizationId, placementId) -> KardApi.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.organizations.placements.delete("organizationId", "placementId");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PlacementsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -1660,7 +264,8 @@ Please use the correct type when calling the endpoint:
 - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
 <b>Required scopes:</b> `transaction:write`<br/>
-<b>Note:</b> `Maximum of 500 transactions can be created per request`.
+<b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+<b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 </dd>
 </dl>
 </dd>
@@ -1686,6 +291,7 @@ await client.transactions.create("organization-123", {
                 subtotal: 800,
                 currency: "USD",
                 direction: "DEBIT",
+                classification: "PURCHASE",
                 paymentType: "CARD",
                 description: "ADVANCEAUTO",
                 description2: "ADVANCEAUTO",
@@ -2147,13 +753,26 @@ await client.users.create("organization-123", {
             type: "user",
             id: "1234567890",
             attributes: {
-                zipCode: "11238",
                 enrolledRewards: ["CARDLINKED"],
                 email: "user@example.com",
                 hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                phoneNumber: "+14155552671",
                 birthYear: "1990",
-                historicalTransactionsSent: true
+                historicalTransactionsSent: true,
+                phoneNumbers: [{
+                        number: "+14155552671",
+                        type: "MOBILE"
+                    }, {
+                        number: "+12125550188",
+                        type: "HOME"
+                    }],
+                postalCodes: [{
+                        code: "11238",
+                        type: "PHYSICAL"
+                    }, {
+                        code: "10028",
+                        type: "BILLING"
+                    }],
+                federatedUserId: "9876543210"
             }
         }]
 });
@@ -2181,6 +800,79 @@ await client.users.create("organization-123", {
 <dd>
 
 **request:** `KardApi.CreateUsersObject` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `UsersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.users.<a href="/src/api/resources/users/client/Client.ts">get</a>(organizationId, userId) -> KardApi.UserResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the details on a specified user.<br/>
+<br/>
+<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.users.get("organization-123", "user-123");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `KardApi.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**userId:** `KardApi.UserId` 
     
 </dd>
 </dl>
@@ -2234,12 +926,25 @@ await client.users.update("organization-123", "user-123", {
         type: "user",
         id: "1234567890",
         attributes: {
-            zipCode: "11238",
             enrolledRewards: ["CARDLINKED"],
             email: "user@example.com",
             hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-            phoneNumber: "+14155552671",
-            birthYear: "1990"
+            birthYear: "1990",
+            phoneNumbers: [{
+                    number: "+14155552671",
+                    type: "MOBILE"
+                }, {
+                    number: "+12125550188",
+                    type: "HOME"
+                }],
+            postalCodes: [{
+                    code: "11238",
+                    type: "PHYSICAL"
+                }, {
+                    code: "10028",
+                    type: "BILLING"
+                }],
+            federatedUserId: "9876543210"
         }
     }
 });
@@ -2367,7 +1072,8 @@ await client.users.delete("organization-123", "user-123");
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="/src/api/resources/users/client/Client.ts">get</a>(organizationId, userId) -> KardApi.UserResponseObject</code></summary>
+## Issuers Attributions
+<details><summary><code>client.issuers.attributions.<a href="/src/api/resources/issuers/resources/attributions/client/Client.ts">listAttributions</a>(organizationId, { ...params }) -> KardApi.ListAttributionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2379,9 +1085,13 @@ await client.users.delete("organization-123", "user-123");
 <dl>
 <dd>
 
-Call this endpoint to fetch the details on a specified user.<br/>
-<br/>
-<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+Retrieve the attribution events Kard stores for transaction matching, newest `eventDate` first.
+These are the activations and impressions that count toward matching, plus every activate and boost
+sent through the CTA endpoints. It is not a log of every impression, view or click.
+
+`filter[startDate]` and `filter[endDate]` are required when `filter[userId]` is not provided, with a window of 31 days at most.
+
+<b>Required scopes:</b> `rewards/attributions.read`
 </dd>
 </dl>
 </dd>
@@ -2396,7 +1106,12 @@ Call this endpoint to fetch the details on a specified user.<br/>
 <dd>
 
 ```typescript
-await client.users.get("organization-123", "user-123");
+await client.issuers.attributions.listAttributions("organization-123", {
+    "filter[userId]": "user-123",
+    "filter[type]": "offerAttribution",
+    "filter[entityId]": "offer-456",
+    "filter[eventCode]": "ACTIVATE"
+});
 
 ```
 </dd>
@@ -2420,7 +1135,7 @@ await client.users.get("organization-123", "user-123");
 <dl>
 <dd>
 
-**userId:** `KardApi.UserId` 
+**request:** `KardApi.issuers.ListAttributionsRequest` 
     
 </dd>
 </dl>
@@ -2428,7 +1143,1483 @@ await client.users.get("organization-123", "user-123");
 <dl>
 <dd>
 
-**requestOptions:** `UsersClient.RequestOptions` 
+**requestOptions:** `AttributionsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Notifications Subscriptions
+<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">get</a>(organizationId, { ...params }) -> KardApi.SubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
+<b>Required scopes:</b> `notifications:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.notifications.subscriptions.get("organization-123");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `KardApi.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.notifications.GetSubscriptionsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SubscriptionsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.CreateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to subscribe to notification events.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.notifications.subscriptions.create("organization-123", {
+    data: [{
+            type: "subscription",
+            attributes: {
+                eventName: "earnedRewardApproved",
+                webhookUrl: "https://webhookUrl.com/post",
+                enabled: true
+            }
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `KardApi.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.notifications.SubscriptionRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SubscriptionsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.<a href="/src/api/resources/notifications/resources/subscriptions/client/Client.ts">update</a>(organizationId, subscriptionId, { ...params }) -> KardApi.UpdateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to update existing notification subscriptions.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.notifications.subscriptions.update("organization-123", "subscription-123", {
+    data: {
+        type: "subscription",
+        attributes: {
+            eventName: "earnedRewardApproved",
+            webhookUrl: "https://webhookUrl.com/post",
+            enabled: true
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `KardApi.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subscriptionId:** `KardApi.SubscriptionId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.notifications.UpdateSubscriptionRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SubscriptionsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Children
+<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.ChildOrganizationListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List child organizations belonging to the authenticated issuer
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.children.list("organizationId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.ListChildrenRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChildrenClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.children.create("organizationId", {
+    data: {
+        type: "organization",
+        attributes: {
+            name: "name"
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.CreateChildRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChildrenClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">get</a>(organizationId, childId) -> KardApi.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.children.get("organizationId", "childId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChildrenClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">delete</a>(organizationId, childId) -> KardApi.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.children.delete("organizationId", "childId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChildrenClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="/src/api/resources/organizations/resources/children/client/Client.ts">update</a>(organizationId, childId, { ...params }) -> KardApi.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a child organization. Only the name can be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.children.update("organizationId", "childId", {
+    data: {
+        type: "organization",
+        attributes: {}
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.UpdateChildRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ChildrenClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations ContentStrategies
+<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.ContentStrategyListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List content strategies belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.contentStrategies.list("organizationId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.ListContentStrategiesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContentStrategiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a content strategy for the organization. The strategy name must be unique within the organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.contentStrategies.create("org-123", {
+    data: {
+        type: "contentStrategy",
+        attributes: {
+            name: "Featured Travel",
+            sort: "HIGHEST_CASHBACK",
+            filters: {
+                merchants: ["merchant-123"],
+                offerFeatures: ["INTERACTIVE"]
+            },
+            categories: ["Travel"],
+            categoryExclusions: ["Gas"],
+            merchantExclusions: ["merchant-abc"]
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.CreateContentStrategyRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContentStrategiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">get</a>(organizationId, contentStrategyId) -> KardApi.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific content strategy
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.contentStrategies.get("organizationId", "contentStrategyId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContentStrategiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">update</a>(organizationId, contentStrategyId, { ...params }) -> KardApi.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.contentStrategies.update("organizationId", "contentStrategyId", {
+    data: {
+        type: "contentStrategy",
+        attributes: {
+            name: "name",
+            filters: {},
+            categories: ["Arts & Entertainment"],
+            categoryExclusions: ["Arts & Entertainment"],
+            merchantExclusions: ["merchantExclusions"]
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.UpdateContentStrategyRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContentStrategiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.<a href="/src/api/resources/organizations/resources/contentStrategies/client/Client.ts">delete</a>(organizationId, contentStrategyId) -> KardApi.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.contentStrategies.delete("organizationId", "contentStrategyId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContentStrategiesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Placements
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">list</a>(organizationId, { ...params }) -> KardApi.PlacementListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List placements belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.list("organizationId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.ListPlacementsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">create</a>(organizationId, { ...params }) -> KardApi.PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.create("org-123", {
+    data: {
+        type: "placement",
+        attributes: {
+            name: "Homepage Banner",
+            availableSlots: 5
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.CreatePlacementRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">get</a>(organizationId, placementId, { ...params }) -> KardApi.PlacementResource</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.get("organizationId", "placementId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.GetPlacementRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">update</a>(organizationId, placementId, { ...params }) -> KardApi.PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.update("organizationId", "placementId", {
+    data: {
+        type: "placement",
+        attributes: {
+            name: "name",
+            availableSlots: 1
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.UpdatePlacementRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">delete</a>(organizationId, placementId) -> KardApi.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.delete("organizationId", "placementId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="/src/api/resources/organizations/resources/placements/client/Client.ts">createOnDemand</a>(organizationId, { ...params }) -> KardApi.OnDemandPlacementResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organizations.placements.createOnDemand("org-123", {
+    data: {
+        type: "placementOnDemand",
+        attributes: {
+            medium: "push",
+            placementId: "01961e5a-b74c-7d42-8456-d3a1f2c90e71"
+        }
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `KardApi.organizations.CreateOnDemandPlacementRequestBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PlacementsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -2528,7 +2719,7 @@ await client.users.attributions.create("organization-123", "user-123", {
 <dl>
 <dd>
 
-**request:** `KardApi.CreateAttributionRequestObject` 
+**request:** `KardApi.users.CreateAttributionRequestObject` 
     
 </dd>
 </dl>
@@ -2818,7 +3009,7 @@ await client.users.attributions.activatePlacementSlot("organization-123", "user-
 </dl>
 </details>
 
-## WebView
+## Users Auth
 <details><summary><code>client.users.auth.<a href="/src/api/resources/users/resources/auth/client/Client.ts">getWebViewToken</a>(organizationId, userId) -> KardApi.WebViewTokenResponse</code></summary>
 <dl>
 <dd>
@@ -2890,7 +3081,7 @@ await client.users.auth.getWebViewToken("organization-123", "user-123");
 </dl>
 </details>
 
-## Rewards
+## Users Rewards
 <details><summary><code>client.users.rewards.<a href="/src/api/resources/users/resources/rewards/client/Client.ts">offers</a>(organizationId, userId, { ...params }) -> KardApi.OffersResponseObject</code></summary>
 <dl>
 <dd>

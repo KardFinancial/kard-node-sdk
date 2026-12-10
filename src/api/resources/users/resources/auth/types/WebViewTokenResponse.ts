@@ -2,13 +2,6 @@
 
 /**
  * An OAuth token response.
- *
- * @example
- *     {
- *         access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
- *         expires_in: 3600,
- *         token_type: "Bearer"
- *     }
  */
 export interface WebViewTokenResponse {
     access_token: string;

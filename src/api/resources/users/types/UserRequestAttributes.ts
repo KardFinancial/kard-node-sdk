@@ -5,20 +5,30 @@ import type * as KardApi from "../../../index.js";
 export interface UserRequestAttributes {
     /** Rewards programs to enroll the user in. If an empty array is supplied, the user will not be enrolled in any programs. */
     enrolledRewards: KardApi.EnrolledRewardsType[];
-    /** Zipcode of user */
+    /** Deprecated. Use `postalCodes` instead. Zipcode of user. Cannot be sent in the same request as `postalCodes`. */
     zipCode?: string | undefined;
     /** Email address of user */
     email?: string | undefined;
     /** Hashed email address of user (using SHA-256) */
     hashedEmail?: string | undefined;
-    /** Phone number of user in E.164 format */
+    /** Deprecated. Use `phoneNumbers` instead. Phone number of user in E.164 format. Cannot be sent in the same request as `phoneNumbers`. */
     phoneNumber?: string | undefined;
     /** Birth year of user */
     birthYear?: string | undefined;
     /** Indicates whether historical transactions have been sent for this user */
     historicalTransactionsSent?: boolean | undefined;
-    /** Phone numbers of user, up to 10. Sending the list replaces every number on file. */
+    /**
+     * Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated `phoneNumber`, which cannot be sent in the same request.
+     *
+     * `type` is optional. When it is omitted, the first untyped number becomes `MOBILE` if the list has no `MOBILE` number, and every other untyped number becomes `OTHER`. The same number may appear under different types, but not twice under the same type.
+     */
     phoneNumbers?: KardApi.PhoneNumber[] | undefined;
-    /** Postal codes of user, up to 10. Sending the list replaces every postal code on file. */
+    /**
+     * Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated `zipCode`, which cannot be sent in the same request. When a user has both, `postalCodes` takes precedence.
+     *
+     * `type` is optional. When it is omitted, the first untyped code becomes `PHYSICAL` if the list has no `PHYSICAL` code, and every other untyped code becomes `OTHER`. The same code may appear under different types, but not twice under the same type.
+     */
     postalCodes?: KardApi.PostalCode[] | undefined;
+    /** The id the parent organization uses for this user, when it differs from `id` (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged. */
+    federatedUserId?: string | undefined;
 }

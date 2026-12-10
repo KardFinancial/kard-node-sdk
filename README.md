@@ -1,6 +1,6 @@
 # Kard TypeScript Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FKardFinancial%2Fkard-node-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Kard%2FTypeScript)
 [![npm shield](https://img.shields.io/npm/v/@kard-financial/sdk)](https://www.npmjs.com/package/@kard-financial/sdk)
 
 The Kard TypeScript library provides convenient access to the Kard APIs from TypeScript.
@@ -35,7 +35,7 @@ npm i -s @kard-financial/sdk
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/KardFinancial/kard-node-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -50,13 +50,26 @@ await client.users.create("organization-123", {
             type: "user",
             id: "1234567890",
             attributes: {
-                zipCode: "11238",
                 enrolledRewards: ["CARDLINKED"],
                 email: "user@example.com",
                 hashedEmail: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                phoneNumber: "+14155552671",
                 birthYear: "1990",
-                historicalTransactionsSent: true
+                historicalTransactionsSent: true,
+                phoneNumbers: [{
+                        number: "+14155552671",
+                        type: "MOBILE"
+                    }, {
+                        number: "+12125550188",
+                        type: "HOME"
+                    }],
+                postalCodes: [{
+                        code: "11238",
+                        type: "PHYSICAL"
+                    }, {
+                        code: "10028",
+                        type: "BILLING"
+                    }],
+                federatedUserId: "9876543210"
             }
         }]
 });

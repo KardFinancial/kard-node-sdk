@@ -2,13 +2,6 @@
 
 /**
  * Attributes for creating a child organization. Only name is required. All other fields are optional and default to the parent organization's values.
- *
- * @example
- *     {
- *         name: "Acme Child Bank",
- *         externalId: "ext-123",
- *         bins: ["123456", "789012"]
- *     }
  */
 export interface CreateChildAttributes {
     /** Name of the child organization (at least two letters or numbers; letters, numbers, and spaces only) */

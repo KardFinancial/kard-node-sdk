@@ -4,15 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for creating a push-notification placement
- *
- * @example
- *     {
- *         name: "Push Alert",
- *         cadence: {
- *             frequency: KardApi.organizations.CadenceFrequency.Daily,
- *             timeOfDay: "09:00"
- *         }
- *     }
  */
 export interface CreatePushNotificationAttributes {
     /** Name of the placement */

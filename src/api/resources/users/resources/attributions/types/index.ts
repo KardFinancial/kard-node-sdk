@@ -13,7 +13,6 @@ export * from "./BoostOfferIncludeOption.js";
 export * from "./BoostOfferResponse.js";
 export * from "./BoostOfferResponseAttributes.js";
 export * from "./BoostOfferResponseData.js";
-export * from "./CreateAttributionRequestObject.js";
 export * from "./CreateAttributionRequestUnion.js";
 export * from "./CreateAttributionResponse.js";
 export * from "./EventCode.js";

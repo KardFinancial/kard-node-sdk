@@ -2,4 +2,4 @@
 
 import type * as KardApi from "../../../../../index.js";
 
-export interface LocationRelationships extends KardApi.users.OfferRelationship {}
+export type LocationRelationships = KardApi.users.OfferRelationship;

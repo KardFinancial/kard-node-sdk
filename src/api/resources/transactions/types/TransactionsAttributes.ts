@@ -47,6 +47,8 @@ export interface TransactionsAttributes {
     acquirerReferenceNumber?: string | undefined;
     /** The direction in which the funds flow - DEBIT or CREDIT */
     direction: KardApi.DirectionType;
+    /** The classification of the card transaction. If omitted, the transaction is treated as `PURCHASE`. Transactions with any other classification are not matched to offers and do not earn rewards. */
+    classification?: KardApi.TransactionClassification | undefined;
     /** The type of payment involved in the transaction. */
     paymentType: KardApi.TransactionPaymentType;
     /** The card network associated with the transaction */

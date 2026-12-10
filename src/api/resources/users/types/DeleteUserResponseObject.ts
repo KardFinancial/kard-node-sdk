@@ -2,16 +2,6 @@
 
 import type * as KardApi from "../../../index.js";
 
-/**
- * @example
- *     {
- *         data: {
- *             type: "user",
- *             id: "1234567890",
- *             attributes: {}
- *         }
- *     }
- */
 export interface DeleteUserResponseObject {
     data: KardApi.UserResponseUnionNoData;
 }

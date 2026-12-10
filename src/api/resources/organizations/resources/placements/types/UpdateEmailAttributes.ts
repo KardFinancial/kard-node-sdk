@@ -4,17 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for updating an email placement. All fields are required.
- *
- * @example
- *     {
- *         name: "Updated Email",
- *         availableSlots: 8,
- *         cadence: {
- *             frequency: KardApi.organizations.CadenceFrequency.Monthly,
- *             timeOfDay: "08:00",
- *             dayOfMonth: 1
- *         }
- *     }
  */
 export interface UpdateEmailAttributes {
     /** Name of the placement */

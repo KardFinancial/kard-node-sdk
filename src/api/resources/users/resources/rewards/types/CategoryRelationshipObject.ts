@@ -4,4 +4,9 @@ import type * as KardApi from "../../../../../index.js";
 
 export interface CategoryRelationshipObject {
     category: KardApi.users.CategoryRelationship;
+    /**
+     * Locations linked to a local (`source: LOCAL`) offer. Returned only by Get Offer By User
+     * when `include=locations` is requested and the offer has locations; omitted otherwise.
+     */
+    locations?: KardApi.RelationshipMultiple | undefined;
 }

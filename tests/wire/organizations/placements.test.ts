@@ -5,6 +5,222 @@ import { KardApiClient } from "../../../src/Client";
 import { mockServerPool } from "../../mock-server/MockServerPool";
 
 describe("PlacementsClient", () => {
+    test("list (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    type: "placement",
+                    id: "id",
+                    attributes: { name: "name", organizationId: "organizationId", availableSlots: 1 },
+                },
+            ],
+            included: [
+                {
+                    type: "contentStrategy",
+                    id: "id",
+                    attributes: {
+                        name: "name",
+                        organizationId: "organizationId",
+                        filters: {},
+                        categories: ["Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions"],
+                    },
+                },
+            ],
+            links: { self: "self", prev: "prev", next: "next" },
+            meta: { pageSize: 1, hasNextPage: true },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.organizations.placements.list("organizationId");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("list (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.ForbiddenError);
+    });
+
+    test("list (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("list (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("list (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.list("organizationId");
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
     test("create (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
@@ -291,7 +507,7 @@ describe("PlacementsClient", () => {
             .post("/v2/issuers/organizationId/placements")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(401)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -305,7 +521,7 @@ describe("PlacementsClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("create (7)", async () => {
@@ -329,6 +545,39 @@ describe("PlacementsClient", () => {
             .post("/v2/issuers/organizationId/placements")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.create("organizationId", {
+                data: {
+                    type: "placement",
+                    attributes: {
+                        name: "name",
+                        availableSlots: 1,
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("create (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
@@ -344,44 +593,6 @@ describe("PlacementsClient", () => {
                 },
             });
         }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("create (8)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/placements")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.create("organizationId", {
-                data: {
-                    type: "placement",
-                    attributes: {
-                        name: "name",
-                        availableSlots: 1,
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
     });
 
     test("create (9)", async () => {
@@ -419,10 +630,48 @@ describe("PlacementsClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("create (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.create("organizationId", {
+                data: {
+                    type: "placement",
+                    attributes: {
+                        name: "name",
+                        availableSlots: 1,
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("create (11)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -460,241 +709,6 @@ describe("PlacementsClient", () => {
         }).rejects.toThrow(KardApi.InternalServerError);
     });
 
-    test("list (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            data: [
-                {
-                    type: "placement",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        displayName: "displayName",
-                        organizationId: "organizationId",
-                        availableSlots: 1,
-                        contentStrategyId: "contentStrategyId",
-                    },
-                    relationships: { contentStrategy: { data: { type: "type", id: "id" } } },
-                },
-                {
-                    type: "placement",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        displayName: "displayName",
-                        organizationId: "organizationId",
-                        availableSlots: 1,
-                        contentStrategyId: "contentStrategyId",
-                    },
-                    relationships: { contentStrategy: { data: { type: "type", id: "id" } } },
-                },
-            ],
-            included: [
-                {
-                    type: "contentStrategy",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-                {
-                    type: "contentStrategy",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-            ],
-            links: { self: "self", prev: "prev", next: "next" },
-            meta: { pageSize: 1, hasNextPage: true },
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.organizations.placements.list("organizationId");
-        expect(response).toEqual(rawResponseBody);
-    });
-
-    test("list (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.list("organizationId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
-    });
-
-    test("list (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.list("organizationId");
-        }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("list (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.list("organizationId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("list (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.list("organizationId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
-    });
-
-    test("list (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/placements")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.list("organizationId");
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
     test("get (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
@@ -715,7 +729,6 @@ describe("PlacementsClient", () => {
                     availableSlots: 1,
                     contentStrategyId: "contentStrategyId",
                 },
-                relationships: { contentStrategy: { data: { type: "type", id: "id" } } },
             },
             included: [
                 {
@@ -724,34 +737,10 @@ describe("PlacementsClient", () => {
                     attributes: {
                         name: "name",
                         organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-                {
-                    type: "contentStrategy",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                        filters: {},
+                        categories: ["Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions"],
                     },
                 },
             ],
@@ -807,12 +796,7 @@ describe("PlacementsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -853,10 +837,39 @@ describe("PlacementsClient", () => {
 
         await expect(async () => {
             return await client.organizations.placements.get("organizationId", "placementId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/placements/placementId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.get("organizationId", "placementId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -949,7 +962,7 @@ describe("PlacementsClient", () => {
             .put("/v2/issuers/organizationId/placements/placementId")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(401)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -963,7 +976,7 @@ describe("PlacementsClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.UnauthorizedError);
+        }).rejects.toThrow(KardApi.BadRequestError);
     });
 
     test("update (3)", async () => {
@@ -987,6 +1000,39 @@ describe("PlacementsClient", () => {
             .put("/v2/issuers/organizationId/placements/placementId")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.update("organizationId", "placementId", {
+                data: {
+                    type: "placement",
+                    attributes: {
+                        name: "name",
+                        availableSlots: 1,
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("update (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/placements/placementId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
@@ -1002,44 +1048,6 @@ describe("PlacementsClient", () => {
                 },
             });
         }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("update (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .put("/v2/issuers/organizationId/placements/placementId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.placements.update("organizationId", "placementId", {
-                data: {
-                    type: "placement",
-                    attributes: {
-                        name: "name",
-                        availableSlots: 1,
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.InvalidRequest);
     });
 
     test("update (5)", async () => {
@@ -1077,10 +1085,48 @@ describe("PlacementsClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("update (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "placement", attributes: { name: "name", availableSlots: 1 } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/placements/placementId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.update("organizationId", "placementId", {
+                data: {
+                    type: "placement",
+                    attributes: {
+                        name: "name",
+                        availableSlots: 1,
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("update (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1179,12 +1225,7 @@ describe("PlacementsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1225,10 +1266,39 @@ describe("PlacementsClient", () => {
 
         await expect(async () => {
             return await client.organizations.placements.delete("organizationId", "placementId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("delete (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/placements/placementId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.delete("organizationId", "placementId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("delete (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1254,6 +1324,309 @@ describe("PlacementsClient", () => {
 
         await expect(async () => {
             return await client.organizations.placements.delete("organizationId", "placementId");
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
+    test("createOnDemand (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "placementOnDemand",
+                attributes: { medium: "push", placementId: "01961e5a-b74c-7d42-8456-d3a1f2c90e71" },
+            },
+        };
+        const rawResponseBody = {
+            data: {
+                type: "placementOnDemand",
+                id: "01961e5a-c83d-7a11-9b2e-e7f4a6d81b34",
+                attributes: { status: "queued" },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/org-123/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.organizations.placements.createOnDemand("org-123", {
+            data: {
+                type: "placementOnDemand",
+                attributes: {
+                    medium: "push",
+                    placementId: "01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+                },
+            },
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("createOnDemand (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "placementOnDemand",
+                attributes: { medium: "email", offerIds: ["629fc220b7a4290009a188ec"] },
+            },
+        };
+        const rawResponseBody = {
+            data: {
+                type: "placementOnDemand",
+                id: "01961e5a-c83d-7a11-9b2e-e7f4a6d81b34",
+                attributes: { status: "queued" },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/org-123/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.organizations.placements.createOnDemand("org-123", {
+            data: {
+                type: "placementOnDemand",
+                attributes: {
+                    medium: "email",
+                    offerIds: ["629fc220b7a4290009a188ec"],
+                },
+            },
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("createOnDemand (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("createOnDemand (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("createOnDemand (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.ForbiddenError);
+    });
+
+    test("createOnDemand (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("createOnDemand (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("createOnDemand (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { data: { type: "type", attributes: { medium: "push" } } };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/placements/onDemand")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.placements.createOnDemand("organizationId", {
+                data: {
+                    type: "type",
+                    attributes: {
+                        medium: "push",
+                    },
+                },
+            });
         }).rejects.toThrow(KardApi.InternalServerError);
     });
 });

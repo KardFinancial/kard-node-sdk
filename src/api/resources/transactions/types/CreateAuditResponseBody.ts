@@ -2,18 +2,6 @@
 
 import type * as KardApi from "../../../index.js";
 
-/**
- * @example
- *     {
- *         data: [{
- *                 type: "audit",
- *                 id: "d80a6f28-1b24-4d65-9e42-e1cf3379bc98",
- *                 attributes: {
- *                     transactionId: "issuerTransaction123"
- *                 }
- *             }]
- *     }
- */
 export interface CreateAuditResponseBody {
     data: KardApi.CreateAuditResponseDataUnion[];
 }

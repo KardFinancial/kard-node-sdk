@@ -2,11 +2,6 @@
 
 /**
  * Error response indicating that the network is blocked.
- *
- * @example
- *     {
- *         message: "Unauthorized"
- *     }
  */
 export interface NetworkBlockedErrorBody {
     /** A message indicating that the network is blocked. */

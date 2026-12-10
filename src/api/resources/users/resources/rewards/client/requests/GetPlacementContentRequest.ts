@@ -18,4 +18,6 @@ export interface GetPlacementContentRequest {
     include?: string | string[];
     /** UI component types to include in the response. */
     supportedComponents?: KardApi.users.ComponentType | KardApi.users.ComponentType[];
+    /** When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user. */
+    includeWebViewLinks?: boolean;
 }

@@ -5,6 +5,215 @@ import { KardApiClient } from "../../../src/Client";
 import { mockServerPool } from "../../mock-server/MockServerPool";
 
 describe("ContentStrategiesClient", () => {
+    test("list (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    type: "contentStrategy",
+                    id: "id",
+                    attributes: {
+                        name: "name",
+                        organizationId: "organizationId",
+                        filters: {},
+                        categories: ["Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions"],
+                    },
+                },
+            ],
+            links: { self: "self", prev: "prev", next: "next" },
+            meta: { pageSize: 1, hasNextPage: true },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.organizations.contentStrategies.list("organizationId");
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("list (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.ForbiddenError);
+    });
+
+    test("list (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.NotFoundError);
+    });
+
+    test("list (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("list (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.list("organizationId");
+        }).rejects.toThrow(KardApi.InternalServerError);
+    });
+
     test("create (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
@@ -19,7 +228,7 @@ describe("ContentStrategiesClient", () => {
                 attributes: {
                     name: "Featured Travel",
                     sort: "HIGHEST_CASHBACK",
-                    filters: { offerFeatures: ["INTERACTIVE"] },
+                    filters: { merchants: ["merchant-123"], offerFeatures: ["INTERACTIVE"] },
                     categories: ["Travel"],
                     categoryExclusions: ["Gas"],
                     merchantExclusions: ["merchant-abc"],
@@ -33,7 +242,7 @@ describe("ContentStrategiesClient", () => {
                 name: "Featured Travel",
                 organizationId: "org-123",
                 sort: "HIGHEST_CASHBACK",
-                filters: { offerFeatures: ["INTERACTIVE"] },
+                filters: { merchants: ["merchant-123"], offerFeatures: ["INTERACTIVE"] },
                 categories: ["Travel"],
                 categoryExclusions: ["Gas"],
                 merchantExclusions: ["merchant-abc"],
@@ -56,6 +265,7 @@ describe("ContentStrategiesClient", () => {
                     name: "Featured Travel",
                     sort: "HIGHEST_CASHBACK",
                     filters: {
+                        merchants: ["merchant-123"],
                         offerFeatures: ["INTERACTIVE"],
                     },
                     categories: ["Travel"],
@@ -68,6 +278,58 @@ describe("ContentStrategiesClient", () => {
     });
 
     test("create (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "contentStrategy",
+                attributes: {
+                    name: "name",
+                    filters: {},
+                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                },
+            },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/contentStrategies")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.create("organizationId", {
+                data: {
+                    type: "contentStrategy",
+                    attributes: {
+                        name: "name",
+                        filters: {},
+                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("create (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -119,7 +381,7 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
-    test("create (3)", async () => {
+    test("create (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -139,12 +401,7 @@ describe("ContentStrategiesClient", () => {
                 },
             },
         };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -171,7 +428,7 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.ForbiddenError);
     });
 
-    test("create (4)", async () => {
+    test("create (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -203,7 +460,7 @@ describe("ContentStrategiesClient", () => {
             .post("/v2/issuers/organizationId/contentStrategies")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -220,10 +477,10 @@ describe("ContentStrategiesClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
-    test("create (5)", async () => {
+    test("create (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -275,58 +532,6 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.ConflictError);
     });
 
-    test("create (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = {
-            data: {
-                type: "contentStrategy",
-                attributes: {
-                    name: "name",
-                    filters: {},
-                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                },
-            },
-        };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/v2/issuers/organizationId/contentStrategies")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.create("organizationId", {
-                data: {
-                    type: "contentStrategy",
-                    attributes: {
-                        name: "name",
-                        filters: {},
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-            });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
-    });
-
     test("create (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
@@ -359,6 +564,58 @@ describe("ContentStrategiesClient", () => {
             .post("/v2/issuers/organizationId/contentStrategies")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.create("organizationId", {
+                data: {
+                    type: "contentStrategy",
+                    attributes: {
+                        name: "name",
+                        filters: {},
+                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("create (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "contentStrategy",
+                attributes: {
+                    name: "name",
+                    filters: {},
+                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                },
+            },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/issuers/organizationId/contentStrategies")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -379,215 +636,6 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.InternalServerError);
     });
 
-    test("list (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            data: [
-                {
-                    type: "contentStrategy",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-                {
-                    type: "contentStrategy",
-                    id: "id",
-                    attributes: {
-                        name: "name",
-                        organizationId: "organizationId",
-                        sort: "NEWLY_LIVE",
-                        filters: {
-                            categories: ["categories", "categories"],
-                            categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                            merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                            offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
-                        },
-                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    },
-                },
-            ],
-            links: { self: "self", prev: "prev", next: "next" },
-            meta: { pageSize: 1, hasNextPage: true },
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.organizations.contentStrategies.list("organizationId");
-        expect(response).toEqual(rawResponseBody);
-    });
-
-    test("list (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.list("organizationId");
-        }).rejects.toThrow(KardApi.UnauthorizedError);
-    });
-
-    test("list (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.list("organizationId");
-        }).rejects.toThrow(KardApi.ForbiddenError);
-    });
-
-    test("list (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.list("organizationId");
-        }).rejects.toThrow(KardApi.InvalidRequest);
-    });
-
-    test("list (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.list("organizationId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
-    });
-
-    test("list (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new KardApiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .get("/v2/issuers/organizationId/contentStrategies")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.organizations.contentStrategies.list("organizationId");
-        }).rejects.toThrow(KardApi.InternalServerError);
-    });
-
     test("get (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
@@ -605,14 +653,15 @@ describe("ContentStrategiesClient", () => {
                 organizationId: "organizationId",
                 sort: "NEWLY_LIVE",
                 filters: {
-                    categories: ["categories", "categories"],
-                    categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
+                    categories: ["categories"],
+                    categoryExclusions: ["categoryExclusions"],
+                    merchants: ["merchants"],
+                    merchantExclusions: ["merchantExclusions"],
+                    offerFeatures: ["INTERACTIVE"],
                 },
-                categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                categories: ["Arts & Entertainment"],
+                categoryExclusions: ["Arts & Entertainment"],
+                merchantExclusions: ["merchantExclusions"],
             },
         };
 
@@ -666,12 +715,7 @@ describe("ContentStrategiesClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -712,10 +756,39 @@ describe("ContentStrategiesClient", () => {
 
         await expect(async () => {
             return await client.organizations.contentStrategies.get("organizationId", "contentStrategyId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.get("organizationId", "contentStrategyId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -758,9 +831,9 @@ describe("ContentStrategiesClient", () => {
                 attributes: {
                     name: "name",
                     filters: {},
-                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                    categories: ["Arts & Entertainment"],
+                    categoryExclusions: ["Arts & Entertainment"],
+                    merchantExclusions: ["merchantExclusions"],
                 },
             },
         };
@@ -772,14 +845,15 @@ describe("ContentStrategiesClient", () => {
                 organizationId: "organizationId",
                 sort: "NEWLY_LIVE",
                 filters: {
-                    categories: ["categories", "categories"],
-                    categoryExclusions: ["categoryExclusions", "categoryExclusions"],
-                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
-                    offerFeatures: ["INTERACTIVE", "INTERACTIVE"],
+                    categories: ["categories"],
+                    categoryExclusions: ["categoryExclusions"],
+                    merchants: ["merchants"],
+                    merchantExclusions: ["merchantExclusions"],
+                    offerFeatures: ["INTERACTIVE"],
                 },
-                categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                categories: ["Arts & Entertainment"],
+                categoryExclusions: ["Arts & Entertainment"],
+                merchantExclusions: ["merchantExclusions"],
             },
         };
 
@@ -798,9 +872,9 @@ describe("ContentStrategiesClient", () => {
                 attributes: {
                     name: "name",
                     filters: {},
-                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
-                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
-                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                    categories: ["Arts & Entertainment"],
+                    categoryExclusions: ["Arts & Entertainment"],
+                    merchantExclusions: ["merchantExclusions"],
                 },
             },
         });
@@ -808,6 +882,58 @@ describe("ContentStrategiesClient", () => {
     });
 
     test("update (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            data: {
+                type: "contentStrategy",
+                attributes: {
+                    name: "name",
+                    filters: {},
+                    categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                    categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                    merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                },
+            },
+        };
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.update("organizationId", "contentStrategyId", {
+                data: {
+                    type: "contentStrategy",
+                    attributes: {
+                        name: "name",
+                        filters: {},
+                        categories: ["Arts & Entertainment", "Arts & Entertainment"],
+                        categoryExclusions: ["Arts & Entertainment", "Arts & Entertainment"],
+                        merchantExclusions: ["merchantExclusions", "merchantExclusions"],
+                    },
+                },
+            });
+        }).rejects.toThrow(KardApi.BadRequestError);
+    });
+
+    test("update (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -859,7 +985,7 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
-    test("update (3)", async () => {
+    test("update (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -879,12 +1005,7 @@ describe("ContentStrategiesClient", () => {
                 },
             },
         };
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -911,7 +1032,7 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.ForbiddenError);
     });
 
-    test("update (4)", async () => {
+    test("update (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -943,7 +1064,7 @@ describe("ContentStrategiesClient", () => {
             .put("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(400)
+            .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -960,10 +1081,10 @@ describe("ContentStrategiesClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.InvalidRequest);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
-    test("update (5)", async () => {
+    test("update (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1015,7 +1136,7 @@ describe("ContentStrategiesClient", () => {
         }).rejects.toThrow(KardApi.ConflictError);
     });
 
-    test("update (6)", async () => {
+    test("update (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1047,7 +1168,7 @@ describe("ContentStrategiesClient", () => {
             .put("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(404)
+            .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
 
@@ -1064,10 +1185,10 @@ describe("ContentStrategiesClient", () => {
                     },
                 },
             });
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
     });
 
-    test("update (7)", async () => {
+    test("update (8)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -1180,12 +1301,7 @@ describe("ContentStrategiesClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1220,13 +1336,13 @@ describe("ContentStrategiesClient", () => {
             .mockEndpoint()
             .delete("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
             .respondWith()
-            .statusCode(409)
+            .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.organizations.contentStrategies.delete("organizationId", "contentStrategyId");
-        }).rejects.toThrow(KardApi.ConflictError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("delete (5)", async () => {
@@ -1249,16 +1365,45 @@ describe("ContentStrategiesClient", () => {
             .mockEndpoint()
             .delete("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
             .respondWith()
-            .statusCode(404)
+            .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
             return await client.organizations.contentStrategies.delete("organizationId", "contentStrategyId");
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.ConflictError);
     });
 
     test("delete (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/v2/issuers/organizationId/contentStrategies/contentStrategyId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.organizations.contentStrategies.delete("organizationId", "contentStrategyId");
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("delete (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,

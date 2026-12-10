@@ -1,3 +1,7 @@
+## 46.0.2 - 2026-12-10
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## 46.0.1 - 2026-10-16
 * chore: clarify dayOfMonth behavior for months with fewer days
 * Update the JSDoc comment on `Cadence.dayOfMonth` to document that when

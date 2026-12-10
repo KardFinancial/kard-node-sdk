@@ -2,18 +2,6 @@
 
 import type * as KardApi from "../../../index.js";
 
-/**
- * @example
- *     {
- *         data: [{
- *                 type: "fraudulentTransaction",
- *                 id: "myTxnId123",
- *                 attributes: {
- *                     userId: "user123"
- *                 }
- *             }]
- *     }
- */
 export interface FraudulentTransactionObject {
     data: KardApi.FraudulentTransactionData[];
 }

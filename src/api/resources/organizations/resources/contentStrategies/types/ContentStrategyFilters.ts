@@ -10,6 +10,8 @@ export interface ContentStrategyFilters {
     categories?: string[] | undefined;
     /** Merchant categories to exclude */
     categoryExclusions?: string[] | undefined;
+    /** Merchant IDs to include */
+    merchants?: string[] | undefined;
     /** Merchant IDs to exclude */
     merchantExclusions?: string[] | undefined;
     /** Offer features to filter by */

@@ -4,18 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for updating a content strategy. All fields are required.
- *
- * @example
- *     {
- *         name: "Updated Travel Strategy",
- *         sort: KardApi.organizations.ContentStrategySort.ExpiringSoon,
- *         filters: {
- *             offerFeatures: [KardApi.organizations.OfferFeatures.Interactive]
- *         },
- *         categories: [KardApi.CategoryOption.Travel, KardApi.CategoryOption.FoodBeverage],
- *         categoryExclusions: [],
- *         merchantExclusions: ["merchant-xyz"]
- *     }
  */
 export interface UpdateContentStrategyAttributes {
     /** Name of the content strategy (unique within an organization) */

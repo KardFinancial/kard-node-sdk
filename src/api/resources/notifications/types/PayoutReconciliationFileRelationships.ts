@@ -3,5 +3,9 @@
 import type * as KardApi from "../../../index.js";
 
 export interface PayoutReconciliationFileRelationships {
+    /**
+     * The Files API record for this file. Its `id` is the `id` Get Files returns, so the notification
+     * can be matched to the record and the download URL re-presigned after it expires.
+     */
     file: KardApi.RelationshipSingle;
 }

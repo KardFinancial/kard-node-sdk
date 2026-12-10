@@ -19,9 +19,9 @@ describe("OrganizationsClient", () => {
             id: "id",
             attributes: {
                 name: "name",
-                enrolledRewards: ["CARDLINKED", "CARDLINKED"],
-                cardNetworks: ["VISA", "VISA"],
-                bins: ["bins", "bins"],
+                enrolledRewards: ["CARDLINKED"],
+                cardNetworks: ["VISA"],
+                bins: ["bins"],
                 affiliateCommissionSplit: 1.1,
                 cardlinkedCommissionSplit: 1.1,
                 cardlinkedUserCommissionSplit: 1.1,
@@ -66,12 +66,7 @@ describe("OrganizationsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            errors: [
-                { status: "status", title: "title", detail: "detail" },
-                { status: "status", title: "title", detail: "detail" },
-            ],
-        };
+        const rawResponseBody = { key: "value" };
 
         server.mockEndpoint().get("/v2/issuer").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
 
@@ -100,10 +95,33 @@ describe("OrganizationsClient", () => {
 
         await expect(async () => {
             return await client.organizations.get();
-        }).rejects.toThrow(KardApi.DoesNotExistError);
+        }).rejects.toThrow(KardApi.NotFoundError);
     });
 
     test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            errors: [
+                { status: "status", title: "title", detail: "detail" },
+                { status: "status", title: "title", detail: "detail" },
+            ],
+        };
+
+        server.mockEndpoint().get("/v2/issuer").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.organizations.get();
+        }).rejects.toThrow(KardApi.TooManyRequestsError);
+    });
+
+    test("get (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,

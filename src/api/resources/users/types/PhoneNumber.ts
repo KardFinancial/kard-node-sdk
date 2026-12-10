@@ -5,6 +5,6 @@ import type * as KardApi from "../../../index.js";
 export interface PhoneNumber {
     /** Phone number in E.164 format */
     number: string;
-    /** Kind of phone number. Inferred when omitted. */
+    /** Kind of phone number. Inferred when omitted, as described on `phoneNumbers`. */
     type?: KardApi.PhoneNumberType | undefined;
 }

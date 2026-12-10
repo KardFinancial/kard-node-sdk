@@ -29,8 +29,9 @@ export class AuthClient {
      * @param {KardApi.UserId} userId
      * @param {AuthClient.RequestOptions} requestOptions - Request-specific configuration.
      *
-     * @throws {@link KardApi.InternalServerError}
      * @throws {@link KardApi.UnauthorizedError}
+     * @throws {@link KardApi.TooManyRequestsError}
+     * @throws {@link KardApi.InternalServerError}
      *
      * @example
      *     await client.users.auth.getWebViewToken("organization-123", "user-123")
@@ -59,7 +60,7 @@ export class AuthClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.KardApiEnvironment.Production,
-                `/v2/auth/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/token`,
+                `v2/auth/issuers/${core.url.encodePathParam(organizationId)}/users/${core.url.encodePathParam(userId)}/token`,
             ),
             method: "POST",
             headers: _headers,
@@ -76,13 +77,18 @@ export class AuthClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
-                case 500:
-                    throw new KardApi.InternalServerError(
+                case 401:
+                    throw new KardApi.UnauthorizedError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );
-                case 401:
-                    throw new KardApi.UnauthorizedError(
+                case 429:
+                    throw new KardApi.TooManyRequestsError(
+                        _response.error.body as KardApi.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new KardApi.InternalServerError(
                         _response.error.body as KardApi.ErrorResponse,
                         _response.rawResponse,
                     );

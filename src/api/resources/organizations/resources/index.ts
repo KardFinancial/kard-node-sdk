@@ -7,3 +7,5 @@ export * from "./contentStrategies/types/index.js";
 export * from "./placements/client/requests/index.js";
 export * as placements from "./placements/index.js";
 export * from "./placements/types/index.js";
+export * as placementsCommon from "./placementsCommon/index.js";
+export * from "./placementsCommon/types/index.js";

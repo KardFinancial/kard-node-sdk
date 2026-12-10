@@ -4,17 +4,6 @@ import type * as KardApi from "../../../../../index.js";
 
 /**
  * Attributes for creating a batch-activation placement
- *
- * @example
- *     {
- *         name: "Weekly Cohort",
- *         refreshInterval: "P7D",
- *         slots: [{
- *                 placementId: "01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
- *                 alias: "primary",
- *                 shortDescription: "Featured deals refreshed each week"
- *             }]
- *     }
  */
 export interface CreateBatchActivationAttributes {
     /** Name of the placement */

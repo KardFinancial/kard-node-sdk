@@ -31,12 +31,12 @@ describe("PingClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server.mockEndpoint().get("/v2/ping").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
             return await client.ping.ping();
-        }).rejects.toThrow(KardApi.NetworkBlockedError);
+        }).rejects.toThrow(KardApi.ForbiddenError);
     });
 });

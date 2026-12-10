@@ -2,4 +2,4 @@
 
 import type * as KardApi from "../../../../../index.js";
 
-export interface StandardOfferFields extends KardApi.users.OfferCommonFields {}
+export type StandardOfferFields = KardApi.users.OfferCommonFields;
