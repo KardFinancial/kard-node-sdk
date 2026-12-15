@@ -1,3 +1,7 @@
+## 46.1.0 - 2026-12-15
+### Added
+* **`LocationAttributes.distance`** — new optional `number` field representing the distance in miles from the coordinates supplied via `filter[latitude]`/`filter[longitude]` to the location; only present in Get Locations By User responses when both filter parameters are provided.
+
 ## 46.0.2 - 2026-12-10
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

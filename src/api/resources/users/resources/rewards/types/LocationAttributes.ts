@@ -16,4 +16,6 @@ export interface LocationAttributes {
     rating: KardApi.users.LocationRating | null;
     /** Typical price range for this location, rendered as dollar signs from "$" (least expensive) to "$$$$" (most expensive). */
     priceLevel: string | null;
+    /** Distance in miles from the point given by `filter[latitude]`/`filter[longitude]` to this location. Returned by Get Locations By User only when both are provided; omitted otherwise. */
+    distance?: number | undefined;
 }
