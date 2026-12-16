@@ -1,3 +1,8 @@
+## 47.1.0 - 2026-12-16
+### Added
+* **`FileType.PayableStatementFile`** — new `"payableStatementFile"` enum value representing the CSV sent with each payable, containing the transactions it pays plus open transactions through the end of the previous month.
+* **`FileMetadataAttribute.fileName`** and **`FileMetadataAttribute.periodStart`** — documentation updated to reflect that `payableStatementFile` shares the same file-name and reporting-period behavior as `payoutReconciliationFile`.
+
 ## 47.0.0 - 2026-12-16
 ### Breaking Changes
 * **`UserTransferUpdateAttributes.fromOrganizationId`** has been renamed to `originatingIssuerId`; update all references to use the new field name.
