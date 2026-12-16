@@ -6,9 +6,9 @@ export interface UserTransferUpdateAttributes {
     /** The final status of the transfer */
     status: KardApi.UserTransferUpdateStatus;
     /** Child organization the user moved from */
-    fromOrganizationId: string;
+    originatingIssuerId: string;
     /** Child organization the user moved to */
-    toOrganizationId: string;
+    destinationIssuerId: string;
     /** When the transfer reached `COMPLETED` or `FAILED` */
     completedAt: string;
     /** Why the transfer failed. Only set when `status` is `FAILED`. */

@@ -1,3 +1,8 @@
+## 47.0.0 - 2026-12-16
+### Breaking Changes
+* **`UserTransferUpdateAttributes.fromOrganizationId`** has been renamed to `originatingIssuerId`; update all references to use the new field name.
+* **`UserTransferUpdateAttributes.toOrganizationId`** has been renamed to `destinationIssuerId`; update all references to use the new field name.
+
 ## 46.1.0 - 2026-12-15
 ### Added
 * **`LocationAttributes.distance`** — new optional `number` field representing the distance in miles from the coordinates supplied via `filter[latitude]`/`filter[longitude]` to the location; only present in Get Locations By User responses when both filter parameters are provided.
