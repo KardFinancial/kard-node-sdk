@@ -4,7 +4,8 @@ import type * as KardApi from "../../../index.js";
 
 export type TransactionIncludedResource =
     | KardApi.TransactionIncludedResource.Merchant
-    | KardApi.TransactionIncludedResource.Offer;
+    | KardApi.TransactionIncludedResource.Offer
+    | KardApi.TransactionIncludedResource.Category;
 
 export namespace TransactionIncludedResource {
     export interface Merchant extends KardApi.TransactionMerchantResource {
@@ -13,5 +14,9 @@ export namespace TransactionIncludedResource {
 
     export interface Offer extends KardApi.TransactionOfferResource {
         type: "offer";
+    }
+
+    export interface Category extends KardApi.TransactionCategoryResource {
+        type: "category";
     }
 }

@@ -1808,7 +1808,7 @@ describe("TransactionsClient", () => {
                     relationships: {
                         user: { data: { type: "user", id: "8c52423a-c319-44ee-8fc7-508e97b43892" } },
                         merchant: { data: { type: "merchant", id: "633ed2ab30dcb60009dd5699" } },
-                        offer: { data: { type: "offer", id: "OFF-F21-INSTORE-2024Q4-001" } },
+                        offer: { data: { type: "offer", id: "5e27318c9b346f00087fbb5b" } },
                     },
                 },
                 {
@@ -1844,12 +1844,12 @@ describe("TransactionsClient", () => {
                         assets: [
                             {
                                 type: "IMG_VIEW",
-                                url: "https://attribution.getkard.com/public/logos/forever21.jpg?subtype=IMG_VIEW&offerId=OFF-F21-INSTORE-2024Q4-001&token=signed-token",
+                                url: "https://attribution.getkard.com/public/logos/forever21.jpg?subtype=IMG_VIEW&offerId=5e27318c9b346f00087fbb5b&token=signed-token",
                                 alt: "Forever 21 Logo Image",
                             },
                             {
                                 type: "BANNER_VIEW",
-                                url: "https://attribution.getkard.com/public/banners/forever21.jpg?subtype=BANNER_VIEW&offerId=OFF-F21-INSTORE-2024Q4-001&token=signed-token",
+                                url: "https://attribution.getkard.com/public/banners/forever21.jpg?subtype=BANNER_VIEW&offerId=5e27318c9b346f00087fbb5b&token=signed-token",
                                 alt: "Forever 21 Banner Image",
                             },
                         ],
@@ -1869,8 +1869,26 @@ describe("TransactionsClient", () => {
                         ],
                     },
                 },
-                { type: "offer", id: "OFF-F21-INSTORE-2024Q4-001", attributes: { purchaseChannel: ["INSTORE"] } },
+                {
+                    type: "offer",
+                    id: "5e27318c9b346f00087fbb5b",
+                    attributes: {
+                        purchaseChannel: ["INSTORE"],
+                        name: "Forever 21 In-Store",
+                        terms: "Earn cash back on in-store purchases.",
+                        startDate: "2024-10-01T00:00:00Z",
+                        expirationDate: "2024-12-31T23:59:59Z",
+                        isTargeted: false,
+                        minTransactionAmount: { type: "CENTS", value: 1000 },
+                    },
+                    relationships: { category: { data: [{ type: "category", id: "5e27318c9b346f00087fbb5d" }] } },
+                },
                 { type: "offer", id: "OFF-TGT-ONLINE-2024Q4-002", attributes: { purchaseChannel: ["ONLINE"] } },
+                {
+                    type: "category",
+                    id: "5e27318c9b346f00087fbb5d",
+                    attributes: { name: "Clothing, Shoes & Accessories" },
+                },
             ],
         };
 
@@ -1885,7 +1903,7 @@ describe("TransactionsClient", () => {
         const response = await client.transactions.getEarnedRewards("org-123", "user-456", {
             "page[size]": 10,
             "filter[status]": "APPROVED",
-            include: "merchant,offer",
+            include: "merchant,offer.category",
         });
         expect(response).toEqual(rawResponseBody);
     });

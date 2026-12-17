@@ -579,7 +579,7 @@ export class TransactionsClient {
      *     await client.transactions.getEarnedRewards("org-123", "user-456", {
      *         "page[size]": 10,
      *         "filter[status]": "APPROVED",
-     *         include: "merchant,offer"
+     *         include: "merchant,offer.category"
      *     })
      */
     public getEarnedRewards(

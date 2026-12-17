@@ -7,4 +7,6 @@ export interface TransactionOfferResource {
     id: string;
     /** Offer attributes */
     attributes: KardApi.TransactionOfferAttributes;
+    /** The offer's category. Only present when `offer.category` is included and the offer has one. */
+    relationships?: KardApi.TransactionOfferRelationships | undefined;
 }

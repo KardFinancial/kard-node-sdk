@@ -1,3 +1,14 @@
+## 49.0.0 - 2026-12-17
+### Breaking Changes
+* **`TransactionIncludedResource`** — a new `Category` variant (discriminant `type: "category"`) has been added to the union; update any exhaustive `if`/`switch` type-narrowing over this union to handle the new case.
+### Added
+* **`TransactionCategoryAttributes`** and **`TransactionCategoryResource`** — new interfaces representing a category resource that can appear in the `included` array when `offer.category` is requested.
+* **`TransactionOfferRelationships`** — new interface exposing the `category` relationship on an offer resource, present when `offer.category` is included and the offer has a category.
+* **`TransactionOfferResource.relationships`** — new optional field linking an offer to its `TransactionOfferRelationships`.
+* **`TransactionOfferAttributes`** — expanded with optional offer detail fields: `name`, `terms`, `startDate`, `expirationDate`, `isTargeted`, `maxRedemptions`, and min/max transaction and reward amounts.
+### Changed
+* **`GetEarnedRewardsRequest.include`** — now accepts `offer.category` as a supported value in addition to `merchant` and `offer`; including `offer.category` also implicitly includes the offers themselves and links each to its category under `relationships`.
+
 ## 48.1.0 - 2026-12-17
 ### Added
 * **`GetOffersByUserRequest["filter[canRedeem]"]`** — new optional boolean filter on `RewardsClient.offers()` that returns offers the user can redeem (activated offers plus offers requiring no attribution), superseding `filter[hasInteracted]`.
