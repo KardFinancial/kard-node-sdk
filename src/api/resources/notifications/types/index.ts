@@ -25,7 +25,3 @@ export * from "./PushNotificationPlacementFileData.js";
 export * from "./PushNotificationPlacementFileRelationships.js";
 export * from "./RejectedTransactionRelationships.js";
 export * from "./UserReward.js";
-export * from "./UserTransferUpdateAttributes.js";
-export * from "./UserTransferUpdateData.js";
-export * from "./UserTransferUpdateRelationships.js";
-export * from "./UserTransferUpdateStatus.js";

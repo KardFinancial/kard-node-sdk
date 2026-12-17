@@ -1,3 +1,9 @@
+## 48.0.0 - 2026-12-17
+### Breaking Changes
+* **`NotificationType.UserTransferUpdate`** — the `"userTransferUpdate"` enum value has been removed; remove any references to this value in switch statements or comparisons.
+* **`NotificationDataUnion.UserTransferUpdate`** — the `UserTransferUpdate` variant has been removed from the union; update any exhaustive type narrowing that handles this case.
+* **`UserTransferUpdateData`**, **`UserTransferUpdateAttributes`**, **`UserTransferUpdateRelationships`**, and **`UserTransferUpdateStatus`** — these exported types have been deleted entirely; remove all imports and usages of these types.
+
 ## 47.1.0 - 2026-12-16
 ### Added
 * **`FileType.PayableStatementFile`** — new `"payableStatementFile"` enum value representing the CSV sent with each payable, containing the transactions it pays plus open transactions through the end of the previous month.
