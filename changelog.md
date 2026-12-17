@@ -1,3 +1,7 @@
+## 49.1.0 - 2026-12-17
+### Added
+* **`OfferAttribution.deactivationDate`** — new optional field exposing the UTC date when the user's attribution on an offer expires (the latest still-valid activation event plus `invalidationInterval`); omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.
+
 ## 49.0.0 - 2026-12-17
 ### Breaking Changes
 * **`TransactionIncludedResource`** — a new `Category` variant (discriminant `type: "category"`) has been added to the union; update any exhaustive `if`/`switch` type-narrowing over this union to handle the new case.

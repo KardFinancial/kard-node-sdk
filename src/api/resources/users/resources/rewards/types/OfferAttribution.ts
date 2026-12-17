@@ -9,4 +9,6 @@ export interface OfferAttribution {
     activationType?: KardApi.users.OfferActivationType | undefined;
     /** ISO 8601 duration after which an activation event expires, for example `P30D`. */
     invalidationInterval?: string | undefined;
+    /** Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus `invalidationInterval`. Same value as the offer's `deactivationDate` attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded. */
+    deactivationDate?: string | undefined;
 }

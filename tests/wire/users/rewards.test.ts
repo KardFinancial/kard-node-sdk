@@ -159,7 +159,12 @@ describe("RewardsClient", () => {
                         effectiveStartDate: "2024-12-01T14:03:11Z",
                         activatedDate: "2024-12-01T14:03:11Z",
                         deactivationDate: "2024-12-31T14:03:11Z",
-                        attribution: { isRequired: true, activationType: "ACTIVATE", invalidationInterval: "P30D" },
+                        attribution: {
+                            isRequired: true,
+                            activationType: "ACTIVATE",
+                            invalidationInterval: "P30D",
+                            deactivationDate: "2024-12-31T14:03:11Z",
+                        },
                         expirationDate: "2025-03-17T05:00:00Z",
                         isTargeted: false,
                     },
