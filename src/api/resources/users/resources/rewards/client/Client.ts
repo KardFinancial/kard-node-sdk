@@ -45,6 +45,31 @@ export class RewardsClient {
      *         "filter[isTargeted]": true,
      *         sort: "-startDate"
      *     })
+     *
+     * @example
+     *     await client.users.rewards.offers("organization-123", "user-123", {
+     *         "page[size]": 1
+     *     })
+     *
+     * @example
+     *     await client.users.rewards.offers("organization-123", "user-123", {
+     *         "page[size]": 1,
+     *         "filter[canRedeem]": true
+     *     })
+     *
+     * @example
+     *     await client.users.rewards.offers("organization-123", "user-123", {
+     *         "page[size]": 1,
+     *         "filter[canRedeem]": true,
+     *         "filter[search]": "Garden"
+     *     })
+     *
+     * @example
+     *     await client.users.rewards.offers("organization-123", "user-123", {
+     *         "page[size]": 1,
+     *         "filter[canRedeem]": true,
+     *         "filter[search]": "Book"
+     *     })
      */
     public offers(
         organizationId: KardApi.OrganizationId,
@@ -70,6 +95,7 @@ export class RewardsClient {
             "filter[category]": filterCategory,
             "filter[isTargeted]": filterIsTargeted,
             "filter[hasInteracted]": filterHasInteracted,
+            "filter[canRedeem]": filterCanRedeem,
             sort,
             include,
             supportedComponents,
@@ -88,6 +114,7 @@ export class RewardsClient {
             "filter[category]": filterCategory != null ? filterCategory : undefined,
             "filter[isTargeted]": filterIsTargeted,
             "filter[hasInteracted]": filterHasInteracted,
+            "filter[canRedeem]": filterCanRedeem,
             sort: Array.isArray(sort) ? sort.map((item) => item) : sort != null ? sort : undefined,
             include,
             supportedComponents: Array.isArray(supportedComponents)

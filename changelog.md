@@ -1,3 +1,12 @@
+## 48.1.0 - 2026-12-17
+### Added
+* **`GetOffersByUserRequest["filter[canRedeem]"]`** — new optional boolean filter on `RewardsClient.offers()` that returns offers the user can redeem (activated offers plus offers requiring no attribution), superseding `filter[hasInteracted]`.
+* **`OfferActivationType`** — new enum with values `ACTIVATE`, `IMPRESSION`, and `CUSTOM` describing the attribution event that activates an offer.
+* **`OfferAttribution`** — new interface exposing whether attribution is required, the `activationType`, and the `invalidationInterval` for an offer.
+* **`OfferCommonFields.effectiveStartDate`**, **`.activatedDate`**, **`.boostedDate`**, **`.deactivationDate`**, and **`.attribution`** — new optional fields on every offer object surfacing per-user activation state and attribution configuration.
+### Changed
+* **`GetOffersByUserRequest["filter[hasInteracted]"]`** — deprecated in favour of `filter[canRedeem]`; the existing filter continues to work unchanged.
+
 ## 48.0.0 - 2026-12-17
 ### Breaking Changes
 * **`NotificationType.UserTransferUpdate`** — the `"userTransferUpdate"` enum value has been removed; remove any references to this value in switch statements or comparisons.

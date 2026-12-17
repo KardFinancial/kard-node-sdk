@@ -25,6 +25,7 @@ describe("RewardsClient", () => {
                         purchaseChannel: ["INSTORE"],
                         userReward: { type: "PERCENT", value: 5.7 },
                         startDate: "2024-11-17T05:00:00Z",
+                        effectiveStartDate: "2024-11-17T05:00:00Z",
                         expirationDate: "2025-03-17T05:00:00Z",
                         minRewardAmount: { type: "CENTS", value: 500 },
                         maxRewardAmount: { type: "CENTS", value: 2000 },
@@ -100,6 +101,198 @@ describe("RewardsClient", () => {
         });
 
         const rawResponseBody = {
+            data: [
+                {
+                    type: "standardOffer",
+                    id: "5e27318c9b346f00087fbb60",
+                    attributes: {
+                        name: "Coffee Corner",
+                        terms: "Coffee Corner offers are only available within US Locations.",
+                        purchaseChannel: ["ONLINE"],
+                        userReward: { type: "PERCENT", value: 5 },
+                        assets: [],
+                        startDate: "2024-11-17T05:00:00Z",
+                        attribution: { isRequired: true, activationType: "ACTIVATE", invalidationInterval: "P30D" },
+                        expirationDate: "2025-03-17T05:00:00Z",
+                        isTargeted: false,
+                    },
+                },
+            ],
+            links: { self: "/v2/issuers/{organizationId}/users/{userId}/offers?page[size]=1" },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organization-123/users/user-123/offers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.rewards.offers("organization-123", "user-123", {
+            "page[size]": 1,
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("offers (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    type: "standardOffer",
+                    id: "5e27318c9b346f00087fbb60",
+                    attributes: {
+                        name: "Coffee Corner",
+                        terms: "Coffee Corner offers are only available within US Locations.",
+                        purchaseChannel: ["ONLINE"],
+                        userReward: { type: "PERCENT", value: 5 },
+                        assets: [],
+                        startDate: "2024-11-17T05:00:00Z",
+                        effectiveStartDate: "2024-12-01T14:03:11Z",
+                        activatedDate: "2024-12-01T14:03:11Z",
+                        deactivationDate: "2024-12-31T14:03:11Z",
+                        attribution: { isRequired: true, activationType: "ACTIVATE", invalidationInterval: "P30D" },
+                        expirationDate: "2025-03-17T05:00:00Z",
+                        isTargeted: false,
+                    },
+                },
+            ],
+            links: { self: "/v2/issuers/{organizationId}/users/{userId}/offers?page[size]=1&filter[canRedeem]=true" },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organization-123/users/user-123/offers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.rewards.offers("organization-123", "user-123", {
+            "page[size]": 1,
+            "filter[canRedeem]": true,
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("offers (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    type: "standardOffer",
+                    id: "5e27318c9b346f00087fbb61",
+                    attributes: {
+                        name: "Garden Supply",
+                        terms: "Garden Supply offers are only available within US Locations.",
+                        purchaseChannel: ["ONLINE"],
+                        userReward: { type: "PERCENT", value: 5 },
+                        assets: [],
+                        startDate: "2024-11-17T05:00:00Z",
+                        effectiveStartDate: "2024-11-20T09:30:00Z",
+                        activatedDate: "2024-11-20T09:30:00Z",
+                        attribution: { isRequired: true, activationType: "IMPRESSION" },
+                        expirationDate: "2025-03-17T05:00:00Z",
+                        isTargeted: false,
+                    },
+                },
+            ],
+            links: {
+                self: "/v2/issuers/{organizationId}/users/{userId}/offers?page[size]=1&filter[canRedeem]=true&filter[search]=Garden",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organization-123/users/user-123/offers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.rewards.offers("organization-123", "user-123", {
+            "page[size]": 1,
+            "filter[canRedeem]": true,
+            "filter[search]": "Garden",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("offers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    type: "standardOffer",
+                    id: "5e27318c9b346f00087fbb62",
+                    attributes: {
+                        name: "Book Nook",
+                        terms: "Book Nook offers are only available within US Locations.",
+                        purchaseChannel: ["ONLINE"],
+                        userReward: { type: "PERCENT", value: 5 },
+                        assets: [],
+                        startDate: "2024-11-17T05:00:00Z",
+                        effectiveStartDate: "2024-11-17T05:00:00Z",
+                        boostedDate: "2024-12-05T18:45:00Z",
+                        attribution: { isRequired: false },
+                        expirationDate: "2025-03-17T05:00:00Z",
+                        isTargeted: false,
+                    },
+                },
+            ],
+            links: {
+                self: "/v2/issuers/{organizationId}/users/{userId}/offers?page[size]=1&filter[canRedeem]=true&filter[search]=Book",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/issuers/organization-123/users/user-123/offers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.users.rewards.offers("organization-123", "user-123", {
+            "page[size]": 1,
+            "filter[canRedeem]": true,
+            "filter[search]": "Book",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("offers (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new KardApiClient({
+            maxRetries: 0,
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
             errors: [
                 { status: "status", title: "title", detail: "detail" },
                 { status: "status", title: "title", detail: "detail" },
@@ -119,7 +312,7 @@ describe("RewardsClient", () => {
         }).rejects.toThrow(KardApi.BadRequestError);
     });
 
-    test("offers (3)", async () => {
+    test("offers (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -148,7 +341,7 @@ describe("RewardsClient", () => {
         }).rejects.toThrow(KardApi.UnauthorizedError);
     });
 
-    test("offers (4)", async () => {
+    test("offers (8)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -177,7 +370,7 @@ describe("RewardsClient", () => {
         }).rejects.toThrow(KardApi.NotFoundError);
     });
 
-    test("offers (5)", async () => {
+    test("offers (9)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,
@@ -206,7 +399,7 @@ describe("RewardsClient", () => {
         }).rejects.toThrow(KardApi.TooManyRequestsError);
     });
 
-    test("offers (6)", async () => {
+    test("offers (10)", async () => {
         const server = mockServerPool.createServer();
         const client = new KardApiClient({
             maxRetries: 0,

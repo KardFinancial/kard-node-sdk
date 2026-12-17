@@ -15,6 +15,16 @@ export interface OfferCommonFields {
     assets: KardApi.users.Asset[];
     /** Beginning date of offer (UTC) */
     startDate: string;
+    /** Date the offer starts for this user (UTC). Equals `startDate` unless the offer requires an `ACTIVATE` or `IMPRESSION` attribution event (see `attribution`). For such an offer it is `null` until the user has that event, then the later of `startDate` and `activatedDate`. Omitted when the user's attribution events could not be loaded for an offer that requires one. */
+    effectiveStartDate?: (string | null) | undefined;
+    /** Date of the user's earliest still-valid attribution event matching `attribution.activationType` (UTC). Omitted when the user has no such event, the offer has no `activationType`, or the events could not be loaded. `VIEW` events never count. */
+    activatedDate?: string | undefined;
+    /** Date of the user's earliest still-valid `BOOST` attribution event (UTC), for offers boosted by a `BOOST` event. Omitted when the user has no such event or the events could not be loaded. */
+    boostedDate?: string | undefined;
+    /** Date the user's activation expires (UTC): the latest still-valid activation event plus `attribution.invalidationInterval`. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded. */
+    deactivationDate?: string | undefined;
+    /** How the offer uses attribution events. Omitted when the offer has no attribution configuration. */
+    attribution?: KardApi.users.OfferAttribution | undefined;
     /** Expiration date of offer if applicable (UTC) */
     expirationDate: string;
     /** True returns only targeted offers, false returns only non-targeted offers */
