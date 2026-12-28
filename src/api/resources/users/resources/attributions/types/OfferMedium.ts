@@ -8,5 +8,6 @@ export const OfferMedium = {
     Search: "SEARCH",
     Cta: "CTA",
     Push: "PUSH",
+    PreLogin: "PRE_LOGIN",
 } as const;
 export type OfferMedium = (typeof OfferMedium)[keyof typeof OfferMedium];

@@ -12,6 +12,6 @@ export interface IssuerPlacementSlotAttributionAttributes {
     eventDate: string;
     /** When Kard recorded the event */
     createdAt: string;
-    /** Placement context, present only when you sent it */
+    /** Placement context, plus `source` and `channel`. Each field is present only when you sent it. */
     state?: KardApi.users.AttributionState | undefined;
 }

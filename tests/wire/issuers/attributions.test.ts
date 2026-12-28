@@ -30,6 +30,8 @@ describe("AttributionsClient", () => {
                             filters: [{ name: "category", value: "DINING" }],
                             placementId: "placement-789",
                             slotId: "slot-1",
+                            source: "welcome-email",
+                            channel: "mobile-app",
                         },
                         createdAt: "2026-09-30T14:02:13Z",
                     },

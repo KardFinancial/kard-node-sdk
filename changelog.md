@@ -1,3 +1,9 @@
+## 49.2.0 - 2026-12-28
+### Added
+* **`AttributionMedium.PreLogin`** and **`OfferMedium.PreLogin`** — new `"PRE_LOGIN"` enum value available when recording attribution events from pre-login surfaces.
+* **`AttributionState.source`** — new optional free-text field naming where the attribution event came from (e.g. a specific email or pre-login page); included in attribution event files and returned when listing attributions.
+* **`AttributionState.channel`** — new optional free-text field naming where the attribution event took place (e.g. your website or mobile app); included in attribution event files and returned when listing attributions.
+
 ## 49.1.0 - 2026-12-17
 ### Added
 * **`OfferAttribution.deactivationDate`** — new optional field exposing the UTC date when the user's attribution on an offer expires (the latest still-valid activation event plus `invalidationInterval`); omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.

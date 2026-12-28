@@ -11,4 +11,16 @@ export interface AttributionState {
     placementId?: string | undefined;
     /** Stable identifier for the slot within the placement */
     slotId?: string | undefined;
+    /**
+     * Free text naming where the attribution event came from, such as a specific email
+     * or a pre-login page. Included in your attribution event files
+     * and returned in `state` when you list attributions.
+     */
+    source?: string | undefined;
+    /**
+     * Free text naming where the attribution event took place, such as your website or
+     * your mobile app. Included in your attribution event files
+     * and returned in `state` when you list attributions.
+     */
+    channel?: string | undefined;
 }

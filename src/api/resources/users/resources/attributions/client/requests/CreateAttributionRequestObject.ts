@@ -22,6 +22,18 @@ import type * as KardApi from "../../../../../../index.js";
  *                     eventDate: "2025-01-01T00:00:00Z"
  *                 }
  *             }, {
+ *                 type: "offerAttribution",
+ *                 attributes: {
+ *                     entityId: "60e4ba1da31c5a22a144c078",
+ *                     eventCode: "IMPRESSION",
+ *                     medium: "PRE_LOGIN",
+ *                     eventDate: "2025-01-01T00:00:00Z",
+ *                     state: {
+ *                         source: "rewards-landing-page",
+ *                         channel: "mobile-app"
+ *                     }
+ *                 }
+ *             }, {
  *                 type: "notificationAttribution",
  *                 attributes: {
  *                     entityId: "60e4ba1da31c5a22a144c076",

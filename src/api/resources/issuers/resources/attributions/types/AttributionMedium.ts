@@ -8,5 +8,6 @@ export const AttributionMedium = {
     Search: "SEARCH",
     Cta: "CTA",
     Push: "PUSH",
+    PreLogin: "PRE_LOGIN",
 } as const;
 export type AttributionMedium = (typeof AttributionMedium)[keyof typeof AttributionMedium];
